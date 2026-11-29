@@ -1,0 +1,58 @@
+# İlerleme günlüğü
+
+Aşama aşama ne yapıldığı, ölçülen sonuçlar ve verilen kararlar. Girişleri `basari-denetcisi` agent'ı ekler; eski girişler değiştirilmez. Ölçütler: [basari-olcutleri.md](basari-olcutleri.md).
+
+## 2026-11-29: Aşama 0 çıkış denetimi
+
+**Aşama:** 0 (kontrol kodu ve puanlayıcı). Ölçütler `v0-taslak`, kilit yok. `results/` klasörü yok; hiçbir model çalıştırılmadı, kayıtlı koşu yok. Kod: HEAD `ce21386`, Aşama 0 dosyaları henüz commit edilmemiş.
+
+Not: agent yüklenemediği için bu giriş, aynı talimatları uygulayan bir alt agent tarafından yazıldı. Yazma kancası etkin değildi; yazma sınırına elle uyuldu, yalnızca bu dosya değişti.
+
+**Ne ölçüldü:**
+
+- Testler: `PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider` → `144 passed`; kalan ya da atlanan yok (veri dosyası var, veriye bağlı testler de koştu).
+- Durum: `PYTHONPATH=src .venv/bin/python -m harfiyen.gates status` → `ölçütler: v0-taslak | kilit: HAYIR`, `koşu yok`, `son ölçüm testlerine bakış sayısı: 0`.
+- Veri denetimi: `.venv/bin/python scripts/audit_ifeval_tr.py` → 209 metin argümanından 3'ü istek metninde geçmiyor; etkilenen istekler `1012`, `2395`, `5116`. `config/gates.json` içindeki `exclude_keys` ile aynı.
+- Veri dosyası: `data/ifeval_tr.jsonl` 350 satır, SHA-256 `fb267a55849d596038e3bf4998f6d52161ed5e63beca00c161f83dcf0cb5e8e5` (`shasum -a 256`).
+- Sahte cevap tabanları: `PYTHONPATH=src .venv/bin/python -m harfiyen.ifeval_tr --responses outputs/<dosya>.jsonl --mode tr` (`--out` yok, dosya yazılmadı). 350 istekte istek düzeyi strict: `dummy_short` 0.111 (%95: 0.080-0.146), `dummy_echo` 0.274 (%95: 0.229-0.323); `free_point_baselines` ile aynı. 347 istekte (3 hatalı istek hariç, aynı `score` işlevi satır içi Python ile): 0.112 ve 0.277.
+- `docs/basari-olcutleri.md` ile `config/gates.json` elle karşılaştırıldı: eşikler (5 puan, 3 puan, %95), 3 tekrar, bootstrap (10.000, %95, tohum 0), hariç istekler ve sahte cevap payı (10 puan) aynı.
+
+**Eşik sonuçları:**
+
+| Koşul ya da eşik | Durum | Sayılar |
+|---|---|---|
+| Aşama 0 çıkışı: testler geçiyor | GEÇTİ | 144 geçti, 0 kaldı, 0 atlandı |
+| `ifeval_tr_gain`, `heldout_gain`, `rl_over_rft`, `dev_gain`, `knowledge_loss`, `human_audit` | VERİ YOK | koşu yok; bu aşamada beklenmiyor |
+
+**Uyarılar:**
+
+- Aşama 0 kodu (`gates.py`, `config/`, `docs/`, kanca, yeni testler) commit edilmedi. Taban ölçümünün hangi kod sürümüyle yapıldığı izlenebilsin diye Aşama 1'den önce commit edilmeli.
+- Denetçinin yazma kancası çalışmıyor olabilir. `.claude/agents/basari-denetcisi.md` içindeki komut `${CLAUDE_PROJECT_DIR}` değişkenini tırnaksız kullanıyor ve proje yolunda boşluk var. `/bin/sh -c` ile denendi: yol bölündü, kanca 127 koduyla düştü. Tırnaklı biçim (`"${CLAUDE_PROJECT_DIR}"/scripts/hooks/...`) `config/gates.json` yazmasını doğru engelledi (çıkış 2). Claude Code 0 ve 2 dışındaki çıkış kodlarında aracı engellemez. `args: []` alanının komutu kabuksuz çalıştırıp çalıştırmadığı doğrulanamadı. `tests/test_hook.py` betiği doğrudan çağırdığı için bunu yakalamıyor.
+- Puanlayıcı (`python -m harfiyen.ifeval_tr`) kilidi denetlemiyor ve `results/test_erisim_gunlugu.jsonl` dosyasına yazmıyor; bunu yalnızca `gates compare` yapıyor. A0 taban puanlaması bu günlükte görünmeyecek. Eğitilmiş modellerin cevaplarını Aşama 6'dan önce bu komutla IFEval-TR'de puanlamayı da kod engellemiyor.
+- `scripts/fetch_ifeval_tr.py` veri sürümünü sabitlemiyor ve `data/` depoya girmiyor. Veri yeniden indirilirse test sessizce değişebilir; her ölçümde yukarıdaki SHA-256 karşılaştırılmalı.
+- `free_point_baselines` 350 istekten hesaplanmış, uyarı ise 347 isteklik skorla karşılaştırıyor (fark 0.3 puan). Hangisinin geçerli olduğu v1 kilidinden önce yazılmalı.
+
+**Aşama 1 için eksikler:**
+
+1. Taban model: ölçüt belgesinde adı yok (yalnızca `gates.py` belgesinde örnek olarak `Qwen/Qwen3.5-0.8B`). Model indirilmedi.
+2. Cevap üretimi: depoda üretim kodu yok; `.venv` içinde yalnızca pytest ve bağımlılıkları var. 350 isteğe açgözlü (rastgelesiz) cevap gerekiyor, her satırda `{"key": ..., "response": ...}`.
+3. `results/<a0>/meta.json`: `{"condition": "A0", "model": "...", "seed": null}`.
+4. `results/<a0>/ifeval_tr.report.json`: puanlayıcı klasörü kendisi açmıyor, önce `mkdir -p results/<a0>`; sonra `PYTHONPATH=src .venv/bin/python -m harfiyen.ifeval_tr --responses <cevaplar.jsonl> --mode tr --out results/<a0>/ifeval_tr.report.json`. Bu komut 350 isteklik skoru basar; birincil 347 isteklik skor için tek koşuluk komut yok, denetçi rapordaki `prompt_keys` ve `prompt_strict_flags` alanlarından hesaplar.
+5. `results/<a0>/cetvel.json` (`{"mean": ...}`): CETVEL alt kümesi tanımlı değil; değerlendirme kodu ve verisi yok. Kilitten sonra testler değişmeyeceği için alt küme v1'den önce yazılmalı.
+6. `results/<a0>/audit.json` (`{"n": 100, "agree": ...}`): 100 cevabın nasıl rastgele seçileceği (tohum) ve uyumun birimi (istek düzeyinde karar mı, kural düzeyinde mi) yazılı değil; seçim aracı yok. Kod `n`'nin 100 olduğunu denetlemiyor. Çıkış için `agree / n` ≥ 0.95 gerekiyor.
+
+**Önerilen karar:** GEÇ (Aşama 1'e). Aşama 0'ın çıkış koşulu (testler geçiyor) sağlandı. Uyarılar geçişi engellemiyor, ama commit ve kanca düzeltmesi taban ölçümünden önce yapılmalı. Kararı kullanıcı verir.
+
+## 2026-11-29: Uyarılara yanıt (ana oturum)
+
+Yukarıdaki denetimin uyarıları üzerine yapılan düzeltmeler. v0 henüz kilitlenmedi ve hiçbir model sonucu görülmedi.
+
+- **Puanlayıcı da kilide bağlandı.** `harfiyen.ifeval_tr`, son ölçüm testinde eğitilmiş bir koşunun (A0 dışı) cevaplarını yalnızca `--final` ile ve ölçütler kilitliyken puanlıyor. Koşusuz puanlama `--adhoc` istiyor. Her puanlama `results/test_erisim_gunlugu.jsonl` dosyasına yazılıyor.
+- **Veri özeti sabitlendi.** `config/gates.json` içinde `data_sha256` (`fb267a55...`) var. Puanlayıcı farklı veriyle çalışmayı reddediyor.
+- **Birincil skor tek komutta.** Puanlayıcı 350 isteklik skorun yanında 347 isteklik birincil skoru da basıyor. `--run results/<koşu>` raporu koşu klasörüne yazıyor.
+- **Sahte cevap tabanları 347 isteğe göre güncellendi:** 0.112 ve 0.277.
+- **Kanca komutu göreli yola çevrildi** (`./scripts/hooks/denetci_yazma_siniri.py`); proje yolundaki boşluk artık komutu bölmüyor. Agent dosyasındaki komutun kabuktan geçirilmiş hâli test ediliyor. Claude Code'un kancayı gerçekten çağırdığı, agent bir oturumda yüklenince denenecek.
+- **Ölçüt belgesine eklenenler:** modeller, elle denetim yöntemi (tohum 0, kural düzeyinde uyum, en az 100 kural), YETERSİZ ÖRNEK durumu, CETVEL alt kümesinin Aşama 1'de belirleneceği ve kural 6.
+- **Testler:** `.venv/bin/python -m pytest -q -p no:cacheprovider` sonucu 154 geçti.
+
+Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVEL alt kümesi ve değerlendirmesi, elle denetim için örnek seçme aracı.

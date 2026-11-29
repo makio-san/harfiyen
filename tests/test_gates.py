@@ -1,0 +1,251 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from harfiyen.gates import (
+    FAIL,
+    KINDS,
+    NO_DATA,
+    NO_EVIDENCE,
+    PASS,
+    TOO_FEW,
+    TOO_FEW_SAMPLES,
+    WORSE,
+    GateError,
+    check_data,
+    compare,
+    guard_scoring,
+    load_criteria,
+    sha256_file,
+    status,
+)
+
+DATA = Path(__file__).resolve().parents[1] / "data" / "ifeval_tr.jsonl"
+
+
+def _criteria(locked=False):
+    return {
+        "version": "test",
+        "locked": locked,
+        "locked_at": None,
+        "alpha": 0.05,
+        "n_boot": 2000,
+        "bootstrap_seed": 0,
+        "seeds_required": 3,
+        "exclude_keys": {"dev": ["1000"]},
+        "final_only_tests": ["ifeval_tr"],
+        "free_point_baselines": {"dev": {"short": 0.1, "echo": 0.3}},
+        "free_point_margin": 0.10,
+        "gates": {
+            "gain": {"kind": "paired_gain", "test": "dev", "min_mean_diff": 0.05,
+                     "base_condition": "A0", "trained_condition": "*"},
+            "final_gain": {"kind": "paired_gain", "test": "ifeval_tr", "min_mean_diff": 0.05,
+                           "base_condition": "A0", "trained_condition": "*"},
+            "rl_over_rft": {"kind": "paired_gain", "test": "dev", "min_mean_diff": 0.0,
+                            "base_condition": "A1", "trained_condition": "B2", "finding": True},
+            "knowledge_loss": {"kind": "max_drop", "file": "cetvel.json", "field": "mean", "max_drop": 0.03,
+                               "base_condition": "A0", "trained_condition": "*"},
+            "human_audit": {"kind": "min_ratio", "file": "audit.json", "num": "agree", "den": "n",
+                            "min_ratio": 0.95, "min_den": 100, "trained_condition": "*"},
+        },
+    }
+
+
+def _run(tmp_path, name, condition, flags, test="dev", seed=None, extra=None):
+    d = tmp_path / name
+    d.mkdir()
+    (d / "meta.json").write_text(json.dumps({"condition": condition, "model": "m", "seed": seed}), encoding="utf-8")
+    keys = [str(1000 + i) for i in range(len(flags))]
+    report = {"prompt_keys": keys, "prompt_strict_flags": flags}
+    (d / f"{test}.report.json").write_text(json.dumps(report), encoding="utf-8")
+    for filename, content in (extra or {}).items():
+        (d / filename).write_text(json.dumps(content), encoding="utf-8")
+    return d
+
+
+def _by_gate(results):
+    return {r.gate: r for r in results}
+
+
+def test_clear_gain_with_three_seeds_passes(tmp_path):
+    base = _run(tmp_path, "a0", "A0", [0] * 100)
+    trained = [_run(tmp_path, f"b2-s{i}", "B2", [1] * 60 + [0] * 40, seed=i) for i in range(3)]
+    res = _by_gate(compare("dev", [base], trained, criteria=_criteria(), results_root=tmp_path))
+    assert res["gain"].status == PASS
+    assert res["gain"].warnings == []
+    assert res["knowledge_loss"].status == NO_DATA
+    assert res["human_audit"].status == NO_DATA
+    assert "rl_over_rft" not in res  # taban A1 değil
+    assert "final_gain" not in res  # başka test
+
+
+def test_one_seed_is_too_few(tmp_path):
+    base = _run(tmp_path, "a0", "A0", [0] * 100)
+    trained = [_run(tmp_path, "b2-s0", "B2", [1] * 60 + [0] * 40, seed=0)]
+    res = _by_gate(compare("dev", [base], trained, criteria=_criteria(), results_root=tmp_path))
+    assert res["gain"].status == TOO_FEW
+
+
+def test_no_difference_is_no_evidence(tmp_path):
+    flags = [1, 0] * 50
+    base = _run(tmp_path, "a0", "A0", flags)
+    trained = [_run(tmp_path, f"b2-s{i}", "B2", flags, seed=i) for i in range(3)]
+    res = _by_gate(compare("dev", [base], trained, criteria=_criteria(), results_root=tmp_path))
+    assert res["gain"].status == NO_EVIDENCE
+
+
+def test_small_gain_below_threshold_is_no_evidence(tmp_path):
+    base = _run(tmp_path, "a0", "A0", [0] * 100)
+    trained = [_run(tmp_path, f"b2-s{i}", "B2", [0] + [1] * 3 + [0] * 96, seed=i) for i in range(3)]
+    res = _by_gate(compare("dev", [base], trained, criteria=_criteria(), results_root=tmp_path))
+    assert res["gain"].numbers["mean_diff"] == pytest.approx(3 / 99)
+    assert res["gain"].status == NO_EVIDENCE
+
+
+def test_clear_drop_is_worse(tmp_path):
+    base = _run(tmp_path, "a0", "A0", [1] * 100)
+    trained = [_run(tmp_path, f"b2-s{i}", "B2", [0] * 100, seed=i) for i in range(3)]
+    res = _by_gate(compare("dev", [base], trained, criteria=_criteria(), results_root=tmp_path))
+    assert res["gain"].status == WORSE
+
+
+def test_known_bad_keys_are_excluded(tmp_path):
+    base = _run(tmp_path, "a0", "A0", [0] * 100)
+    trained = [_run(tmp_path, f"b2-s{i}", "B2", [1] * 100, seed=i) for i in range(3)]
+    res = _by_gate(compare("dev", [base], trained, criteria=_criteria(), results_root=tmp_path))
+    assert res["gain"].numbers["n_prompts"] == 99
+    assert res["gain"].numbers["excluded_keys"] == ["1000"]
+
+
+def test_score_near_free_point_baseline_warns(tmp_path):
+    base = _run(tmp_path, "a0", "A0", [0] * 100)
+    trained = [_run(tmp_path, f"b2-s{i}", "B2", [0] + [1] * 35 + [0] * 64, seed=i) for i in range(3)]
+    res = _by_gate(compare("dev", [base], trained, criteria=_criteria(), results_root=tmp_path))
+    assert res["gain"].status == PASS
+    assert len(res["gain"].warnings) == 1
+
+
+def test_final_test_needs_flag_and_lock_and_is_logged(tmp_path):
+    base = _run(tmp_path, "a0", "A0", [0] * 100, test="ifeval_tr")
+    trained = [_run(tmp_path, f"b2-s{i}", "B2", [1] * 100, test="ifeval_tr", seed=i) for i in range(3)]
+    log = tmp_path / "test_erisim_gunlugu.jsonl"
+    with pytest.raises(GateError):
+        compare("ifeval_tr", [base], trained, criteria=_criteria(locked=True), results_root=tmp_path)
+    with pytest.raises(GateError):
+        compare("ifeval_tr", [base], trained, final=True, criteria=_criteria(locked=False), results_root=tmp_path)
+    assert not log.exists()
+    res = _by_gate(compare("ifeval_tr", [base], trained, final=True, criteria=_criteria(locked=True), results_root=tmp_path))
+    assert res["final_gain"].status == PASS
+    entries = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+    assert len(entries) == 1
+    assert entries[0]["test"] == "ifeval_tr" and entries[0]["kind"] == "karşılaştırma"
+
+
+def test_dev_comparisons_are_not_logged(tmp_path):
+    base = _run(tmp_path, "a0", "A0", [0] * 100)
+    trained = [_run(tmp_path, "b2-s0", "B2", [1] * 100, seed=0)]
+    compare("dev", [base], trained, criteria=_criteria(), results_root=tmp_path)
+    assert not (tmp_path / "test_erisim_gunlugu.jsonl").exists()
+
+
+def test_rl_over_rft_runs_only_for_a1_vs_b2(tmp_path):
+    a1 = [_run(tmp_path, f"a1-s{i}", "A1", [1] * 50 + [0] * 50, seed=i) for i in range(3)]
+    b2 = [_run(tmp_path, f"b2-s{i}", "B2", [1] * 70 + [0] * 30, seed=i) for i in range(3)]
+    res = _by_gate(compare("dev", a1, b2, criteria=_criteria(), results_root=tmp_path))
+    assert "gain" not in res  # taban A0 değil
+    assert res["rl_over_rft"].finding is True
+    assert res["rl_over_rft"].status == PASS
+
+
+def test_knowledge_loss_and_audit(tmp_path):
+    base = _run(tmp_path, "a0", "A0", [0] * 10, extra={"cetvel.json": {"mean": 0.60}})
+    trained = [
+        _run(tmp_path, f"b2-s{i}", "B2", [0] * 10, seed=i,
+             extra={"cetvel.json": {"mean": 0.56}, "audit.json": {"n": 100, "agree": 96}})
+        for i in range(3)
+    ]
+    res = _by_gate(compare("dev", [base], trained, criteria=_criteria(), results_root=tmp_path))
+    assert res["knowledge_loss"].status == WORSE  # 0.04 > 0.03
+    assert res["human_audit"].status == PASS
+
+
+def test_low_audit_agreement_fails(tmp_path):
+    base = _run(tmp_path, "a0", "A0", [0] * 10)
+    trained = [_run(tmp_path, "b2-s0", "B2", [0] * 10, seed=0, extra={"audit.json": {"n": 100, "agree": 90}})]
+    res = _by_gate(compare("dev", [base], trained, criteria=_criteria(), results_root=tmp_path))
+    assert res["human_audit"].status == FAIL
+
+
+def test_audit_with_too_few_rules_is_flagged(tmp_path):
+    base = _run(tmp_path, "a0", "A0", [0] * 10)
+    trained = [_run(tmp_path, "b2-s0", "B2", [0] * 10, seed=0, extra={"audit.json": {"n": 50, "agree": 50}})]
+    res = _by_gate(compare("dev", [base], trained, criteria=_criteria(), results_root=tmp_path))
+    assert res["human_audit"].status == TOO_FEW_SAMPLES
+
+
+def test_missing_meta_and_mismatched_prompts_raise(tmp_path):
+    (tmp_path / "bos").mkdir()
+    base = _run(tmp_path, "a0", "A0", [0] * 100)
+    with pytest.raises(GateError):
+        compare("dev", [base], [tmp_path / "bos"], criteria=_criteria(), results_root=tmp_path)
+    short = _run(tmp_path, "b2-s0", "B2", [1] * 50, seed=0)
+    with pytest.raises(GateError):
+        compare("dev", [base], [short], criteria=_criteria(), results_root=tmp_path)
+
+
+def test_guard_scoring_allows_a0_and_blocks_trained_runs_until_final_and_lock(tmp_path):
+    a0 = _run(tmp_path, "a0", "A0", [0] * 10, test="ifeval_tr")
+    b2 = _run(tmp_path, "b2-s0", "B2", [0] * 10, test="ifeval_tr", seed=0)
+    assert guard_scoring("ifeval_tr", a0, False, _criteria()).condition == "A0"
+    assert guard_scoring("ifeval_tr", None, False, _criteria()) is None
+    with pytest.raises(GateError):
+        guard_scoring("ifeval_tr", b2, False, _criteria(locked=True))
+    with pytest.raises(GateError):
+        guard_scoring("ifeval_tr", b2, True, _criteria(locked=False))
+    assert guard_scoring("ifeval_tr", b2, True, _criteria(locked=True)).condition == "B2"
+    assert guard_scoring("dev", b2, False, _criteria()).condition == "B2"  # dev serbest
+
+
+def test_check_data_detects_changed_files(tmp_path):
+    f = tmp_path / "veri.jsonl"
+    f.write_text("a\n", encoding="utf-8")
+    digest = sha256_file(f)
+    criteria = {"data_sha256": {"ifeval_tr": digest}}
+    assert check_data("ifeval_tr", f, criteria) == digest
+    f.write_text("b\n", encoding="utf-8")
+    with pytest.raises(GateError):
+        check_data("ifeval_tr", f, criteria)
+    assert check_data("dev", f, criteria) == sha256_file(f)  # beklenen özet yoksa yalnızca hesaplar
+
+
+def test_status_lists_runs_and_lock(tmp_path):
+    _run(tmp_path, "a0", "A0", [0] * 10)
+    text = status(_criteria(), tmp_path)
+    assert "kilit: HAYIR" in text
+    assert "a0: koşul A0" in text
+    assert "bakış sayısı: 0" in text
+
+
+def test_default_criteria_file_matches_the_written_criteria():
+    c = load_criteria()
+    assert c["locked"] is False and c["version"].startswith("v0")
+    assert c["models"] == {"pilot": "Qwen/Qwen3.5-0.8B", "main": "Qwen/Qwen3.5-2B"}
+    assert c["exclude_keys"]["ifeval_tr"] == ["1012", "2395", "5116"]
+    assert c["data_sha256"]["ifeval_tr"].startswith("fb267a55")
+    assert c["free_point_baselines"]["ifeval_tr"] == {"short": 0.112, "echo": 0.277, "n_prompts": 347}
+    assert set(c["final_only_tests"]) == {"ifeval_tr", "heldout"}
+    gates = c["gates"]
+    assert all(g["kind"] in KINDS for g in gates.values())
+    assert gates["ifeval_tr_gain"]["min_mean_diff"] == 0.05
+    assert gates["heldout_gain"]["min_mean_diff"] == 0.05
+    assert gates["knowledge_loss"]["max_drop"] == 0.03
+    assert gates["human_audit"]["min_ratio"] == 0.95
+    assert gates["human_audit"]["min_den"] == 100
+    assert gates["rl_over_rft"]["finding"] is True
+    assert c["seeds_required"] == 3
+
+
+@pytest.mark.skipif(not DATA.exists(), reason="data/ifeval_tr.jsonl yok: python scripts/fetch_ifeval_tr.py")
+def test_downloaded_data_matches_the_recorded_digest():
+    assert sha256_file(DATA) == load_criteria()["data_sha256"]["ifeval_tr"]

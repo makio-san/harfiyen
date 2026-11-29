@@ -16,7 +16,12 @@ Türkçe talimat takibi için doğrulanabilir ödülle eğitim. Küçük bir dil
 | `src/harfiyen/stats.py` | Bootstrap güven aralığı, eşleşik fark |
 | `scripts/fetch_ifeval_tr.py` | Veriyi indirir (`data/` altına, depoya girmez) |
 | `scripts/audit_ifeval_tr.py` | Kural argümanları istek metniyle tutarlı mı? |
-| `tests/` | 125 test |
+| `src/harfiyen/gates.py` | Başarı eşiklerinin denetimi: son ölçüm testine kilitsiz bakmayı engeller, her bakışı kaydeder |
+| `config/gates.json`, `docs/basari-olcutleri.md` | Başarı ölçütleri (makine ve insan için; şu an v0 taslak) |
+| `docs/ilerleme.md` | Aşama aşama ilerleme günlüğü |
+| `.claude/agents/basari-denetcisi.md` | Opus 5.5 ile çalışan başarı denetçisi agent'ı |
+| `scripts/hooks/denetci_yazma_siniri.py` | Denetçinin yalnızca günlüğe ve `results/` altına yazabilmesini sağlayan kanca |
+| `tests/` | 154 test |
 
 ## Kullanım
 
@@ -24,10 +29,21 @@ Türkçe talimat takibi için doğrulanabilir ödülle eğitim. Küçük bir dil
 python3 -m venv .venv && .venv/bin/pip install pytest
 .venv/bin/python scripts/fetch_ifeval_tr.py
 .venv/bin/python -m pytest -q
-PYTHONPATH=src .venv/bin/python -m harfiyen.ifeval_tr --responses cevaplar.jsonl --mode tr
+PYTHONPATH=src .venv/bin/python -m harfiyen.ifeval_tr --responses cevaplar.jsonl --run results/<koşu>
 ```
 
-`cevaplar.jsonl` her satırda `{"key": "1000", "response": "..."}` içerir.
+`cevaplar.jsonl` her satırda `{"key": "1000", "response": "..."}` içerir. `results/<koşu>/meta.json` koşulu belirtir (`{"condition": "A0", "model": "...", "seed": null}`); rapor aynı klasöre yazılır ve hem 350 isteklik hem 347 isteklik (birincil) skor basılır. Koşusuz deneme puanlaması için `--run` yerine `--adhoc` kullanılır.
+
+## Başarı denetimi
+
+Ölçütler [docs/basari-olcutleri.md](docs/basari-olcutleri.md) dosyasında. Taban ölçümünden sonra, ilk eğitimden önce v1 olarak kilitlenecekler. Her aşamanın sonunda `basari-denetcisi` agent'ı sonuçları eşiklerle karşılaştırır ve [docs/ilerleme.md](docs/ilerleme.md) dosyasına yazar. Claude Code'da "basari-denetcisi ile durumu denetle" demek yeterli.
+
+```bash
+PYTHONPATH=src .venv/bin/python -m harfiyen.gates status
+PYTHONPATH=src .venv/bin/python -m harfiyen.gates compare --test dev --base results/<A0 koşusu> --trained results/<koşu>
+```
+
+Son ölçüm testleri (`ifeval_tr`, `heldout`) eğitilmiş modellerle yalnızca `--final` ile ve ölçütler kilitliyken karşılaştırılabilir; her bakış `results/test_erisim_gunlugu.jsonl` dosyasına yazılır.
 
 ## Bilinen sınırlar ve veri sorunları
 

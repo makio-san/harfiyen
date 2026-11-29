@@ -1,9 +1,11 @@
+import json
 from pathlib import Path
 
 import pytest
 
 from harfiyen.constraints import REGISTRY, check
-from harfiyen.ifeval_tr import load_rows, parse_row, score
+from harfiyen.gates import sha256_file
+from harfiyen.ifeval_tr import load_rows, main, parse_row, score
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "ifeval_tr.jsonl"
 needs_data = pytest.mark.skipif(
@@ -48,6 +50,8 @@ def test_score_small_example():
     assert rep.prompt_strict == 0.5
     assert rep.instruction_strict == pytest.approx(2 / 3)
     assert rep.by_id["punctuation:no_comma"]["strict"] == 0.5
+    assert rep.prompt_keys == ["1", "2"]
+    assert rep.prompt_strict_flags == [True, False]
 
 
 def test_loose_ignores_first_line():
@@ -108,3 +112,88 @@ def test_every_dataset_instruction_runs_without_error(mode):
     for row in load_rows(DATA):
         for cid, kw in zip(row["instruction_id_list"], row["kwargs"]):
             assert isinstance(check(cid, response, kw, mode=mode), bool)
+
+
+# --- Komut satırı: kilit, günlük ve veri özeti ---------------------------------
+
+
+def _setup_cli(root, *, digest=None, locked=False):
+    root.mkdir(parents=True, exist_ok=True)
+    data = root / "data.jsonl"
+    rows = [
+        {"key": "1", "prompt": "p", "instruction_id_list": ["punctuation:no_comma"], "kwargs": [{}]},
+        {"key": "2", "prompt": "p", "instruction_id_list": ["punctuation:no_comma"], "kwargs": [{}]},
+    ]
+    data.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    responses = root / "cevaplar.jsonl"
+    responses.write_text('{"key": "1", "response": "a b"}\n{"key": "2", "response": "a, b"}\n', encoding="utf-8")
+    criteria = {
+        "version": "test",
+        "locked": locked,
+        "final_only_tests": ["ifeval_tr"],
+        "exclude_keys": {"ifeval_tr": ["2"]},
+        "data_sha256": {"ifeval_tr": digest or sha256_file(data)},
+    }
+    criteria_path = root / "gates.json"
+    criteria_path.write_text(json.dumps(criteria), encoding="utf-8")
+    results = root / "results"
+    args = [
+        "--data", str(data), "--responses", str(responses),
+        "--criteria", str(criteria_path), "--results-root", str(results),
+    ]
+    return args, results
+
+
+def _make_run(results, name, condition):
+    d = results / name
+    d.mkdir(parents=True)
+    (d / "meta.json").write_text(json.dumps({"condition": condition, "model": "m", "seed": None}), encoding="utf-8")
+    return d
+
+
+def _log(results):
+    path = results / "test_erisim_gunlugu.jsonl"
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+def test_cli_final_test_needs_run_or_adhoc(tmp_path):
+    args, results = _setup_cli(tmp_path)
+    assert main(args) == 2
+    assert _log(results) == []
+
+
+def test_cli_adhoc_scoring_prints_primary_score_and_is_logged(tmp_path, capsys):
+    args, results = _setup_cli(tmp_path)
+    assert main(args + ["--adhoc"]) == 0
+    out = capsys.readouterr().out
+    assert "strict (tümü): 0.500" in out
+    assert "(1 istek, birincil): 1.000" in out
+    log = _log(results)
+    assert len(log) == 1 and log[0]["kind"] == "puanlama" and log[0]["adhoc"] is True
+
+
+def test_cli_a0_run_writes_report_into_run_dir(tmp_path):
+    args, results = _setup_cli(tmp_path)
+    run = _make_run(results, "a0", "A0")
+    assert main(args + ["--run", str(run)]) == 0
+    report = json.loads((run / "ifeval_tr.report.json").read_text(encoding="utf-8"))
+    assert report["prompt_keys"] == ["1", "2"]
+    assert _log(results)[0]["condition"] == "A0"
+
+
+def test_cli_trained_run_needs_final_and_lock(tmp_path):
+    args, results = _setup_cli(tmp_path / "kilitsiz")
+    run = _make_run(results, "b2-s0", "B2")
+    assert main(args + ["--run", str(run)]) == 2
+    assert main(args + ["--run", str(run), "--final"]) == 2
+    assert not (run / "ifeval_tr.report.json").exists()
+    args, results = _setup_cli(tmp_path / "kilitli", locked=True)
+    run = _make_run(results, "b2-s0", "B2")
+    assert main(args + ["--run", str(run), "--final"]) == 0
+
+
+def test_cli_refuses_changed_data(tmp_path):
+    args, _results = _setup_cli(tmp_path, digest="0" * 64)
+    assert main(args + ["--adhoc"]) == 2

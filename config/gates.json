@@ -1,0 +1,52 @@
+{
+  "version": "v0-taslak",
+  "locked": false,
+  "locked_at": null,
+  "note": "Taslak. Taban ölçümünden (Aşama 1) sonra, ilk eğitimden önce v1 olarak kilitlenir; kilitten sonra eşikler değişmez. Sayılar docs/basari-olcutleri.md ile aynı olmalı.",
+  "models": {
+    "pilot": "Qwen/Qwen3.5-0.8B",
+    "main": "Qwen/Qwen3.5-2B"
+  },
+  "primary_metric": "prompt_strict",
+  "alpha": 0.05,
+  "n_boot": 10000,
+  "bootstrap_seed": 0,
+  "seeds_required": 3,
+  "data_sha256": {
+    "ifeval_tr": "fb267a55849d596038e3bf4998f6d52161ed5e63beca00c161f83dcf0cb5e8e5"
+  },
+  "exclude_keys": {
+    "ifeval_tr": ["1012", "2395", "5116"]
+  },
+  "final_only_tests": ["ifeval_tr", "heldout"],
+  "free_point_baselines": {
+    "ifeval_tr": {"short": 0.112, "echo": 0.277, "n_prompts": 347}
+  },
+  "free_point_margin": 0.10,
+  "gates": {
+    "ifeval_tr_gain": {
+      "kind": "paired_gain", "test": "ifeval_tr", "min_mean_diff": 0.05,
+      "base_condition": "A0", "trained_condition": "*"
+    },
+    "heldout_gain": {
+      "kind": "paired_gain", "test": "heldout", "min_mean_diff": 0.05,
+      "base_condition": "A0", "trained_condition": "*"
+    },
+    "rl_over_rft": {
+      "kind": "paired_gain", "test": "ifeval_tr", "min_mean_diff": 0.0,
+      "base_condition": "A1", "trained_condition": "B2", "finding": true
+    },
+    "dev_gain": {
+      "kind": "paired_gain", "test": "dev", "min_mean_diff": 0.0,
+      "base_condition": "A0", "trained_condition": "*", "finding": true
+    },
+    "knowledge_loss": {
+      "kind": "max_drop", "file": "cetvel.json", "field": "mean", "max_drop": 0.03,
+      "base_condition": "A0", "trained_condition": "*"
+    },
+    "human_audit": {
+      "kind": "min_ratio", "file": "audit.json", "num": "agree", "den": "n", "min_ratio": 0.95,
+      "min_den": 100, "trained_condition": "*"
+    }
+  }
+}
