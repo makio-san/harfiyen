@@ -203,6 +203,17 @@ def test_knowledge_loss_and_audit(tmp_path):
     assert res["human_audit"].status == PASS
 
 
+def test_knowledge_loss_warns_when_measured_in_different_setups(tmp_path):
+    criteria = _criteria()
+    criteria["gates"]["knowledge_loss"]["same_fields"] = ["device", "dtype"]
+    base = _run(tmp_path, "a0", "A0", [0] * 10, extra={"cetvel.json": {"mean": 0.6, "device": "mps", "dtype": "bf16"}})
+    same = _run(tmp_path, "b2-s0", "B2", [1] * 10, seed=0, extra={"cetvel.json": {"mean": 0.6, "device": "mps", "dtype": "bf16"}})
+    other = _run(tmp_path, "b2-s1", "B2", [1] * 10, seed=1, extra={"cetvel.json": {"mean": 0.6, "device": "cuda", "dtype": "bf16"}})
+    assert _by_gate(compare("dev", [base], [same], criteria=criteria, results_root=tmp_path))["knowledge_loss"].warnings == []
+    w = _by_gate(compare("dev", [base], [same, other], criteria=criteria, results_root=tmp_path))["knowledge_loss"].warnings
+    assert len(w) == 1 and "'device'" in w[0]
+
+
 def test_low_audit_agreement_fails(tmp_path):
     base = _run(tmp_path, "a0", "A0", [0] * 10)
     trained = [_run(tmp_path, "b2-s0", "B2", [0] * 10, seed=0, extra={"audit.json": {"n": 100, "agree": 90}})]
