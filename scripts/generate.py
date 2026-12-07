@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -36,6 +37,15 @@ def load_done(path: Path) -> dict[str, str]:
     return done
 
 
+def code_commit() -> str | None:
+    """Üretimin hangi kod sürümüyle yapıldığını kaydetmek için git commit kimliği."""
+    try:
+        out = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.stdout.strip() or None
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description="IFEval-TR için cevap üretimi")
     p.add_argument("--model", required=True)
@@ -47,6 +57,7 @@ def main() -> int:
     p.add_argument("--max-new-tokens", type=int, default=1024)
     p.add_argument("--repetition-penalty", type=float, default=1.1)
     p.add_argument("--device", default="auto", choices=["auto", "mps", "cpu", "cuda"])
+    p.add_argument("--dtype", default="auto", choices=["auto", "bfloat16", "float16", "float32"])
     args = p.parse_args()
 
     import torch
@@ -56,7 +67,10 @@ def main() -> int:
     device = args.device
     if device == "auto":
         device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
-    dtype = torch.bfloat16 if device in ("cuda", "mps") else torch.float32
+    if args.dtype == "auto":
+        dtype = torch.bfloat16 if device in ("cuda", "mps") else torch.float32
+    else:
+        dtype = getattr(torch, args.dtype)
 
     run = Path(args.run)
     run.mkdir(parents=True, exist_ok=True)
@@ -117,6 +131,7 @@ def main() -> int:
     meta.update(
         {
             "condition": args.condition,
+            "code_commit": code_commit(),
             "model": args.model,
             "model_revision": getattr(model.config, "_commit_hash", None),
             "seed": None,
