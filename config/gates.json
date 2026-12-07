@@ -14,7 +14,10 @@
   "bootstrap_seed": 0,
   "seeds_required": 3,
   "data_sha256": {
-    "ifeval_tr": "fb267a55849d596038e3bf4998f6d52161ed5e63beca00c161f83dcf0cb5e8e5"
+    "ifeval_tr": "fb267a55849d596038e3bf4998f6d52161ed5e63beca00c161f83dcf0cb5e8e5",
+    "cetvel/exams_tr": "e6ab4756bcd77c28d63ed3cbcb952926d3cb31eb39a0002251a33eaa47fa0232",
+    "cetvel/belebele_tr": "762537ba3a0c53a0041fe7231502a63b2a1e8c10b792941ed8d7d7e9ddf5b19f",
+    "cetvel/xcopa_tr": "86c1d7404f3d7954f37c800ed04e522984cc97da271e620f8a63589aca3bb1a1"
   },
   "exclude_keys": {
     "ifeval_tr": ["1012", "2395", "5116"]
