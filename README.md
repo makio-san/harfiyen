@@ -21,7 +21,9 @@ Türkçe talimat takibi için doğrulanabilir ödülle eğitim. Küçük bir dil
 | `docs/ilerleme.md` | Aşama aşama ilerleme günlüğü |
 | `.claude/agents/basari-denetcisi.md` | Opus 5.5 ile çalışan başarı denetçisi agent'ı |
 | `scripts/hooks/denetci_yazma_siniri.py` | Denetçinin yalnızca günlüğe ve `results/` altına yazabilmesini sağlayan kanca |
-| `tests/` | 154 test |
+| `scripts/generate.py` | Yerel modelden cevap üretimi (açgözlü, tekrar cezası 1.1) |
+| `scripts/generate_api.py` | Barındırılan modelden (OpenAI uyumlu API) cevap üretimi; anahtar ortam değişkeninden okunur |
+| `tests/` | 158 test |
 
 ## Kullanım
 

@@ -49,7 +49,7 @@ Son ölçüm testleri (`ifeval_tr`, `heldout`) için kod şunları zorlar:
 
 ## Ana ölçü
 
-**İstek düzeyi strict doğruluk:** bir istekteki *tüm* kurallara uyan cevapların oranı. Cevaplar rastgelesiz (açgözlü) üretilir.
+**İstek düzeyi strict doğruluk:** bir istekteki *tüm* kurallara uyan cevapların oranı. Cevaplar rastgelesiz (açgözlü) üretilir; tekrar döngülerini önlemek için `repetition_penalty` 1.1, düşünme modu kapalı, en çok 1.024 yeni token. Bu ayar tüm koşullarda aynıdır.
 
 - **Birincil:** IFEval-TR'nin 347 isteği; veri hatası olan 1012, 2395 ve 5116 hariç.
 - **İkincil:** 350 isteğin tamamı. Puanlayıcı ikisini birlikte basar.
@@ -108,4 +108,4 @@ Eşik değerleri (5 puan, 3 puan, %95) bir kaynaktan alınmadı; bu projenin ön
 
 ## Değişiklikler
 
-- v0 (2026-11-29): ilk taslak. Aynı gün, kilitten önce ve hiçbir model sonucu görülmeden, ilk denetimin uyarıları üzerine şunlar eklendi: modeller, veri özeti denetimi, puanlamanın da kilide bağlanması, 347 isteğe göre sahte cevap tabanları (%11,2 ve %27,7), elle denetim yöntemi, YETERSİZ ÖRNEK durumu, CETVEL notu ve kural 6.
+- v0 (2026-11-29): ilk taslak. Aynı gün, kilitten önce ve hiçbir model sonucu görülmeden, ilk denetimin uyarıları üzerine şunlar eklendi: modeller, veri özeti denetimi, puanlamanın da kilide bağlanması, 347 isteğe göre sahte cevap tabanları (%11,2 ve %27,7), elle denetim yöntemi, YETERSİZ ÖRNEK durumu, CETVEL notu ve kural 6. Aşama 1'deki hız denemesinde rastgelesiz üretimde 5 cevabın 4'ü tekrar döngüsüne girip kesildiği için üretim ayarına `repetition_penalty` 1.1 eklendi (kullanıcı kararı, 2026-12-07).

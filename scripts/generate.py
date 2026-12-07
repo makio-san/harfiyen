@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Bir modelden IFEval-TR isteklerine cevap üretir (taban ölçümü, A0).
+
+Açgözlü (rastgelesiz) üretim, tekrar cezası 1.1, düşünme modu kapalı. Çıktı her satırda {"key", "response"}
+içeren bir JSONL'dir; yarıda kalırsa aynı komut kaldığı yerden devam eder. Koşu klasörüne
+meta.json yazar (koşul, model, sürüm, ayarlar, kesilen cevap sayısı).
+
+Örnek:
+    PYTHONPATH=src .venv/bin/python scripts/generate.py \
+        --model Qwen/Qwen3.5-0.8B --run results/a0-qwen3.5-0.8b --limit 5
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from harfiyen.ifeval_tr import load_rows  # noqa: E402
+
+
+def load_done(path: Path) -> dict[str, str]:
+    if not path.exists():
+        return {}
+    done = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if line.strip():
+                d = json.loads(line)
+                done[str(d["key"])] = d["response"]
+    return done
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description="IFEval-TR için cevap üretimi")
+    p.add_argument("--model", required=True)
+    p.add_argument("--run", required=True, help="koşu klasörü, örn. results/a0-qwen3.5-0.8b")
+    p.add_argument("--condition", default="A0")
+    p.add_argument("--data", default=str(ROOT / "data" / "ifeval_tr.jsonl"))
+    p.add_argument("--limit", type=int, default=None, help="yalnızca ilk N istek (deneme için)")
+    p.add_argument("--batch-size", type=int, default=4)
+    p.add_argument("--max-new-tokens", type=int, default=1024)
+    p.add_argument("--repetition-penalty", type=float, default=1.1)
+    p.add_argument("--device", default="auto", choices=["auto", "mps", "cpu", "cuda"])
+    args = p.parse_args()
+
+    import torch
+    import transformers
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    device = args.device
+    if device == "auto":
+        device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
+    dtype = torch.bfloat16 if device in ("cuda", "mps") else torch.float32
+
+    run = Path(args.run)
+    run.mkdir(parents=True, exist_ok=True)
+    out_path = run / "ifeval_tr.responses.jsonl"
+
+    rows = load_rows(args.data)
+    if args.limit:
+        rows = rows[: args.limit]
+    done = load_done(out_path)
+    todo = [r for r in rows if r["key"] not in done]
+    print(f"{len(rows)} istek, {len(done)} hazır, {len(todo)} üretilecek | cihaz {device}, {dtype}", file=sys.stderr)
+
+    tok = AutoTokenizer.from_pretrained(args.model)
+    tok.padding_side = "left"
+    if tok.pad_token is None:
+        tok.pad_token = tok.eos_token
+    model = AutoModelForCausalLM.from_pretrained(args.model, dtype=dtype).to(device).eval()
+
+    truncated = 0
+    t0 = time.time()
+    n_tokens = 0
+    with open(out_path, "a", encoding="utf-8") as f:
+        for i in range(0, len(todo), args.batch_size):
+            batch = todo[i : i + args.batch_size]
+            texts = [
+                tok.apply_chat_template(
+                    [{"role": "user", "content": r["prompt"]}],
+                    tokenize=False,
+                    add_generation_prompt=True,
+                    enable_thinking=False,
+                )
+                for r in batch
+            ]
+            enc = tok(texts, return_tensors="pt", padding=True).to(device)
+            with torch.no_grad():
+                gen = model.generate(
+                    **enc, max_new_tokens=args.max_new_tokens, do_sample=False,
+                    repetition_penalty=args.repetition_penalty, pad_token_id=tok.pad_token_id
+                )
+            new = gen[:, enc["input_ids"].shape[1] :]
+            for r, ids in zip(batch, new):
+                ids = ids[ids != tok.pad_token_id]
+                n_tokens += len(ids)
+                if len(ids) >= args.max_new_tokens:
+                    truncated += 1
+                text = tok.decode(ids, skip_special_tokens=True).strip()
+                f.write(json.dumps({"key": r["key"], "response": text}, ensure_ascii=False) + "\n")
+            f.flush()
+            elapsed = time.time() - t0
+            print(
+                f"{min(i + args.batch_size, len(todo))}/{len(todo)} | {elapsed:.0f} sn | {n_tokens / elapsed:.1f} token/sn",
+                file=sys.stderr,
+                flush=True,
+            )
+
+    meta_path = run / "meta.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+    meta.update(
+        {
+            "condition": args.condition,
+            "model": args.model,
+            "model_revision": getattr(model.config, "_commit_hash", None),
+            "seed": None,
+            "decoding": "greedy",
+            "repetition_penalty": args.repetition_penalty,
+            "enable_thinking": False,
+            "max_new_tokens": args.max_new_tokens,
+            "device": device,
+            "dtype": str(dtype),
+            "torch": torch.__version__,
+            "transformers": transformers.__version__,
+            "n_responses": len(load_done(out_path)),
+            "truncated_this_session": meta.get("truncated_this_session", 0) + truncated,
+        }
+    )
+    meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"bitti: {meta['n_responses']} cevap, bu oturumda {truncated} kesildi", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

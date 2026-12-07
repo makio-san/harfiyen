@@ -56,3 +56,11 @@ Yukarıdaki denetimin uyarıları üzerine yapılan düzeltmeler. v0 henüz kili
 - **Testler:** `.venv/bin/python -m pytest -q -p no:cacheprovider` sonucu 154 geçti.
 
 Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVEL alt kümesi ve değerlendirmesi, elle denetim için örnek seçme aracı.
+
+## 2026-11-29: Kanca canlı denemesi
+
+- Başarı denetçisi, Write aracıyla `src/harfiyen/_kanca_denemesi.txt` dosyasını bir kez oluşturmayı denedi. Yazma kancası bunu **engelledi**; dosya oluşmadı (`ls` ile doğrulandı).
+- Dönen mesaj: `PreToolUse:Write hook error: [./scripts/hooks/denetci_yazma_siniri.py]: basari-denetcisi yalnızca docs/ilerleme.md ve results/ altına yazabilir; engellendi: <proje yolu>/src/harfiyen/_kanca_denemesi.txt`
+- Sonuç: Claude Code kancayı gerçekten çağırıyor; boşluklu proje yolunda göreli komut çalışıyor.
+- Model: Opus 5.5 (`claude-opus-5-5`).
+- Normal denetim adımları (durum, testler, ölçüm) bu çağrıda uygulanmadı.
