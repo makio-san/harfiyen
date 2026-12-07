@@ -2,7 +2,8 @@ import json
 
 import pytest
 
-from harfiyen.audit import main, sample, tally
+from harfiyen.audit import describe, main, page, sample, tally
+from harfiyen.constraints import REGISTRY
 
 
 def _rows(n):
@@ -66,3 +67,65 @@ def test_cli_sample_then_tally(tmp_path, capsys):
     assert main(["tally"] + args) == 0
     audit = json.loads((run / "audit.json").read_text(encoding="utf-8"))
     assert audit["n"] == 4 and audit["agree"] == 4 and audit["n_prompts"] == 4 and audit["seed"] == 0
+
+
+def test_describe_covers_every_rule_type_found_in_the_data():
+    from pathlib import Path
+
+    from harfiyen.ifeval_tr import load_rows
+
+    data = Path(__file__).resolve().parents[1] / "data" / "ifeval_tr.jsonl"
+    if not data.exists():
+        pytest.skip("veri indirilmemiş")
+    seen = set()
+    for row in load_rows(data):
+        for cid, kw in zip(row["instruction_id_list"], row["kwargs"]):
+            text = describe(cid, kw)
+            assert text.endswith((".", "”")) and "None" not in text and " at " not in text and "less" not in text, (cid, kw, text)
+            seen.add(cid)
+    assert seen == set(REGISTRY)
+
+
+def test_describe_spells_out_relations():
+    kw = {"relation": "at least", "num_words": 300}
+    assert describe("length_constraints:number_words", kw) == "Kelime sayısı en az 300 olmalı."
+    assert "bilinmeyen:kural" in describe("bilinmeyen:kural", {})
+
+
+def test_page_embeds_the_sheet_without_code_verdicts():
+    sheet = [{"key": "1", "prompt": "p </script>", "response": "a, b",
+              "rules": [{"id": "punctuation:no_comma", "kwargs": {}, "human": None}]}]
+    html = page(sheet, "run-0")
+    assert "Cevapta hiç virgül olmamalı." in html
+    embedded = html.split('type="application/json">')[1].split("\n")[0]
+    assert embedded.count("</script>") == 1 and embedded.endswith("</script>")
+    assert json.loads(embedded[: -len("</script>")])[0]["prompt"] == "p </script>"
+    assert '"code"' not in html and "harfiyen-audit-run-0" in html
+
+
+def test_cli_page_and_tally_with_an_external_sheet(tmp_path):
+    data = tmp_path / "data.jsonl"
+    data.write_text("".join(json.dumps(r) + "\n" for r in _rows(4)), encoding="utf-8")
+    run = tmp_path / "run"
+    run.mkdir()
+    (run / "ifeval_tr.responses.jsonl").write_text(
+        "".join(json.dumps({"key": str(i), "response": "a b"}) + "\n" for i in range(4)), encoding="utf-8"
+    )
+    criteria = tmp_path / "gates.json"
+    criteria.write_text(json.dumps({"exclude_keys": {}}), encoding="utf-8")
+    args = ["--run", str(run), "--data", str(data), "--criteria", str(criteria), "--n", "3"]
+    assert main(["sample"] + args) == 0
+    assert main(["page"] + args + ["--out", str(tmp_path / "p" / "sayfa.html")]) == 0
+    assert "Uymadı" in (tmp_path / "p" / "sayfa.html").read_text(encoding="utf-8")
+
+    items = [json.loads(l) for l in (run / "audit_sheet.jsonl").read_text(encoding="utf-8").splitlines()]
+    for item in items:
+        item["rules"][0]["human"] = True
+    filled = tmp_path / "indirilen.jsonl"
+    filled.write_text("".join(json.dumps(i) + "\n" for i in items), encoding="utf-8")
+    assert main(["tally"] + args + ["--sheet", str(filled)]) == 0
+    assert json.loads((run / "audit.json").read_text(encoding="utf-8"))["agree"] == 3
+
+    items[0]["response"] = "başka cevap"
+    filled.write_text("".join(json.dumps(i) + "\n" for i in items), encoding="utf-8")
+    assert main(["tally"] + args + ["--sheet", str(filled)]) == 2  # sayfa değiştirilmiş
