@@ -38,6 +38,16 @@ def code_commit() -> str | None:
     return out.stdout.strip() or None
 
 
+def resolve_model(name: str) -> tuple[str, str | None]:
+    """Modeli Hub'dan indirir; (yerel yol, sürüm kimliği) döndürür. Yerel klasörse sürüm bilinmez."""
+    if Path(name).exists():
+        return name, None
+    from huggingface_hub import snapshot_download
+
+    path = snapshot_download(name)
+    return path, Path(path).name
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description="IFEval-TR için cevap üretimi")
     p.add_argument("--model", required=True)
@@ -75,11 +85,12 @@ def main() -> int:
     todo = [r for r in rows if r["key"] not in done]
     print(f"{len(rows)} istek, {len(done)} hazır, {len(todo)} üretilecek | cihaz {device}, {dtype}", file=sys.stderr)
 
-    tok = AutoTokenizer.from_pretrained(args.model)
+    model_path, revision = resolve_model(args.model)
+    tok = AutoTokenizer.from_pretrained(model_path)
     tok.padding_side = "left"
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
-    model = AutoModelForCausalLM.from_pretrained(args.model, dtype=dtype).to(device).eval()
+    model = AutoModelForCausalLM.from_pretrained(model_path, dtype=dtype).to(device).eval()
 
     truncated = 0
     t0 = time.time()
@@ -106,10 +117,11 @@ def main() -> int:
             for r, ids in zip(batch, new):
                 ids = ids[ids != tok.pad_token_id]
                 n_tokens += len(ids)
-                if len(ids) >= args.max_new_tokens:
-                    truncated += 1
+                cut = len(ids) >= args.max_new_tokens
+                truncated += cut
                 text = tok.decode(ids, skip_special_tokens=True).strip()
-                f.write(json.dumps({"key": r["key"], "response": text}, ensure_ascii=False) + "\n")
+                record = {"key": r["key"], "response": text, "n_tokens": len(ids), "truncated": cut}
+                f.write(json.dumps(record, ensure_ascii=False) + "\n")
             f.flush()
             elapsed = time.time() - t0
             print(
@@ -125,7 +137,7 @@ def main() -> int:
             "condition": args.condition,
             "code_commit": code_commit(),
             "model": args.model,
-            "model_revision": getattr(model.config, "_commit_hash", None),
+            "model_revision": revision,
             "seed": None,
             "decoding": "greedy",
             "repetition_penalty": args.repetition_penalty,
