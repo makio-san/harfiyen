@@ -36,6 +36,10 @@ PYTHONPATH=src .venv/bin/python -m harfiyen.ifeval_tr --responses cevaplar.jsonl
 
 `cevaplar.jsonl` her satırda `{"key": "1000", "response": "..."}` içerir. `results/<koşu>/meta.json` koşulu belirtir (`{"condition": "A0", "model": "...", "seed": null}`); rapor aynı klasöre yazılır ve hem 350 isteklik hem 347 isteklik (birincil) skor basılır. Koşusuz deneme puanlaması için `--run` yerine `--adhoc` kullanılır.
 
+## Kaggle'da taban ölçümü
+
+`notebooks/kaggle_baseline.ipynb` dosyasını Kaggle'a yükle (Create → New Notebook → File → Import Notebook), GPU ve interneti aç, hücreleri sırayla çalıştır. Not defteri depoyu klonlar, veriyi indirir, Qwen3.5-2B ile 350 cevabı üretir, puanlar ve sonuçları `harfiyen-results.zip` olarak verir. Zip'in içeriği `results/` klasörüne açılır.
+
 ## Başarı denetimi
 
 Ölçütler [docs/basari-olcutleri.md](docs/basari-olcutleri.md) dosyasında. Taban ölçümünden sonra, ilk eğitimden önce v1 olarak kilitlenecekler. Her aşamanın sonunda `basari-denetcisi` agent'ı sonuçları eşiklerle karşılaştırır ve [docs/ilerleme.md](docs/ilerleme.md) dosyasına yazar. Claude Code'da "basari-denetcisi ile durumu denetle" demek yeterli.
