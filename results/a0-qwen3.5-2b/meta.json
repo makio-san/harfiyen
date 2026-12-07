@@ -1,0 +1,17 @@
+{
+  "condition": "A0",
+  "code_commit": "932482c8c84ee6ba0295f9078aada0e5dc5e8538",
+  "model": "Qwen/Qwen3.5-2B",
+  "model_revision": null,
+  "seed": null,
+  "decoding": "greedy",
+  "repetition_penalty": 1.1,
+  "enable_thinking": false,
+  "max_new_tokens": 1024,
+  "device": "cuda",
+  "dtype": "torch.float32",
+  "torch": "2.11.0+cu130",
+  "transformers": "5.24.1",
+  "n_responses": 346,
+  "truncated_this_session": 56
+}
