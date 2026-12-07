@@ -81,3 +81,55 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 - **Etki:** tek bir isteğin (`1220`) sonucu değişti. İstek düzeyi strict: 350 istekte 0.454 yerine 0.457; 347 istekte (birincil) 0.458 yerine **0.461** (bootstrap %95: 0.409-0.513). Sahte cevap tabanları değişmedi (0.112 ve 0.277).
 - **Erişim günlüğü:** iki puanlama kaydı var; ilki Kaggle'daki hatalı eşlemeyle, ikincisi düzeltmeden sonra yerelde.
 - **Not:** `meta.json` içindeki `n_responses: 346` eski sayımdan kalma; dosyada 350 cevap var. `truncated_this_session: 56`, yani 56 cevap 1.024 token sınırında kesildi.
+
+## 2026-12-07: Aşama 1 denetimi, A0 taban skoru (Qwen3.5-2B)
+
+**Aşama:** 1 (taban ölçümü). Ölçütler `v0-taslak`, kilit yok. Dal `feat/stage1-baseline`, HEAD `5357781`, çalışma ağacı temiz. Koşu: `results/a0-qwen3.5-2b/`.
+
+**Ne ölçüldü:**
+
+- Testler: `.venv/bin/python -m pytest -q -p no:cacheprovider` → `164 passed`.
+- Durum: `gates status` → `v0-taslak | kilit: HAYIR`; tek koşu `a0-qwen3.5-2b` (A0); erişim günlüğünde 2 puanlama kaydı (ikisi de A0, `final: false`).
+- Veri: `data/ifeval_tr.jsonl` SHA-256 `fb267a55...` (`shasum -a 256`), `config/gates.json` ile aynı. `scripts/audit_ifeval_tr.py` yine 1012, 2395, 5116'yı veriyor.
+- Cevap dosyası: 350 satır, SHA-256 `e13ad52f...` (erişim günlüğüyle aynı). Boş cevap yok.
+- **Skor doğrulaması** (satır içi Python, dosya yazmadan; cevaplar anahtarla değil satır sırasıyla eşlendi, `harfiyen.constraints.check` ile yeniden puanlandı): 350 istekte 160/350 = **0.457** (bootstrap %95: 0.403-0.509); 347 istekte 160/347 = **0.461** (%95: 0.409-0.513). `ifeval_tr.report.json` ile aynı; istek bazındaki 350 bayrağın hepsi rapordakiyle aynı. Hariç tutulan 3 isteğin üçü de başarısız.
+- Kaggle raporuyla fark: yalnızca 37. satır (`1220`, ilk istek) false → true. Diğer 349 bayrak aynı.
+- **Tekrar eden anahtarlar:** veri ve cevap dosyasında anahtar sırası birebir aynı (350/350). Dört çiftin sekiz isteğinde istek ile cevabın konusu uyuşuyor (1220: kafe şiiri / internet blogu; 1287: piramitler / Timsah Arena JSON; 5050: 4. cumhurbaşkanı / Ezel sonu; 5084: "Dünya düz mü" / "Uzayda yaşam var mı"). Düzeltme doğru eşliyor.
+- Diğer ölçüler (rapor dosyasından): istek düzeyi loose 0.486, kural düzeyi strict 0.556, loose 0.586.
+
+**Bozulma belirtileri** (satır içi Python; token sayısı yerel önbellekteki Qwen3.5-2B tokenizer ile yeniden sayıldı, yaklaşık):
+
+- Kesilme: 56-57 cevap sınırda (≥1.010 token: 56; ≥1.003: 57; sonraki en uzun 954). Meta ile uyumlu, oran yaklaşık %16. Kesilenlerde başarı 14/57 (%25), kalanlarda 146/293 (%50).
+- Tekrar döngüsü: 4'lü kelime gruplarının yarıdan fazlası tekrar olan 19 cevap; 7'si strict geçiyor. Örnekler: 1546 ("Bir daha gitmem" satırı sonsuz), 5111 ("lütfen lütfen ..."), 1040 ("**YENİ** **YENİ** ..."), 5117 ("okumayı sever, ..." döngüsü, küçük harf kuralını geçiyor), 1132 ("SÜRDÜRÜLEME / YOLU" döngüsü, büyük harf ve yasak kelime kurallarını geçiyor).
+- Dil kayması: 5095 (Türkçe istek, cevap baştan sona İngilizce şarkı); 2515 içinde Çince parça ("可以采取"), 1954 içinde Kiril harfli kelime ("hayvancılıкта"); ikisi de strict geçiyor. 5015 JSON anahtarları İngilizce (kural ihlali değil).
+- Yalnızca isteği tekrarlayan cevap: 2071, cevap yalnızca istenen cümlenin tekrarı, asıl cevap yok; `combination:repeat_prompt` kontrolü (yalnızca başlangıca bakıyor) geçiriyor.
+- `tr` ile `naive` kontrol: 6 kuralda farklı karar, 3 istekte istek düzeyi sonuç farklı (naive 350'de 0.454). Örnekler: 1092 (`number_words`), 1348 (`keywords:existence`, "ismet", "inönü"), 2041 (`number_sentences`), 5078 (`capital_word_frequency`).
+
+**Kural türüne göre (strict):** en zayıf `combination:repeat_prompt` 0.062 (n=16), `combination:two_responses` 0.300 (10), `multiple_sections` 0.333 (6), `turkish_capital` 0.375 (16), `startend:quotation` 0.393 (28), `no_comma` 0.400 (35), `number_words` 0.407 (54). En güçlü `detectable_format:title` 1.000 (19), `constrained_response` 0.833 (12), `number_highlighted_sections` 0.833 (30), `json_format` 0.818 (11).
+
+**Eşik sonuçları:**
+
+| Koşul ya da eşik | Durum | Sayılar |
+|---|---|---|
+| Aşama 1: taban skoru kayıtlı | SAĞLANDI | 347 istekte 0.461, 350 istekte 0.457; bağımsız hesapla aynı |
+| Aşama 1: CETVEL alt kümesi tanımı ve ölçümü | VERİ YOK | alt küme tanımlı değil, `cetvel.json` yok |
+| Aşama 1: elle denetim uyumu ≥ %95 (`human_audit`) | VERİ YOK | `audit.json` yok |
+| Diğer eşikler | VERİ YOK | eğitilmiş koşu yok; bu aşamada beklenmiyor |
+
+**Uyarılar:**
+
+- Cevapların yaklaşık %16'sı kesik ve bunların bir kısmı tekrar döngüsü. Döngüdeki 7 cevap strict geçiyor; kontrol kodu "biçim doğru ama cevap bozuk" durumunu ödüllendiriyor. Ödüllü eğitimde bu açık sömürülebilir.
+- 2071: yalnızca isteği tekrarlayan cevap `repeat_prompt` kuralını geçiyor. Ödüllü eğitimde aynı açık sömürülebilir.
+- 5050'de model 4. cumhurbaşkanına "Recep Tayyip Erdoğan" diyor; 5084'te "Dünya düz mü" sorusuna "Cevabım evet." Bu puanlamayı etkilemiyor, ama bilgi kaybı ölçüsünün (CETVEL) neden gerekli olduğunu gösteriyor.
+- `meta.json`: `n_responses: 346` eski sayım; `model_revision: null`, yani model sürümü kayıtlı değil. Sonraki koşular aynı ağırlıklarla yapılmalı; sürüm (commit kimliği) kaydedilmeli.
+- Elle denetim yapılmadı. Yukarıdaki örnekler (1132, 1389, 5117, 2515, 1954, 2071, 5095) denetimde bakılacaklara eklenmeli.
+
+**v1 kilidinden önce karar gerekenler:**
+
+1. Kesilme ve döngü: döngüye giren ama kuralı geçen cevaplar sayılacak mı? (Örneğin kesilen cevabı başarısız saymak, ya da kesilme ve döngü oranını eşik değil ama raporlanan bir ek ölçü yapmak.) Eğitilmiş koşuda kesilme oranının A0'a göre artması bir uyarı olarak tanımlanmalı.
+2. 5 puan eşiği: taban 0.461, tek koşunun %95 aralığının yarı genişliği yaklaşık ±5 puan, sahte cevap tabanı 0.277 (18 puan aşağıda), tavan için 54 puanlık yer var. Eşik bu tabanla hâlâ ulaşılabilir ve gürültünün üstünde görünüyor; değiştirmek için ölçülmüş bir neden yok. Karar kullanıcının.
+3. CETVEL alt kümesi ve değerlendirme kodu tanımlanmalı ve A0'da ölçülmeli.
+4. `repeat_prompt` kontrolünün yalnızca başlangıca bakması (özgün IFEval ile aynı davranış) kabul mü, yoksa ödül için ek bir koşul mu gerekli.
+5. `free_point_baselines` uyarısına döngü ve dil kayması için benzer bir elle bakma uyarısı eklenmeli mi.
+
+**Önerilen karar:** DUR (Aşama 1 içinde kal). Taban skoru doğru ve kayıtlı; ama çıkış koşulunun iki parçası (CETVEL ve elle denetim) eksik. Kararı kullanıcı verir.
