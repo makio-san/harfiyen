@@ -33,7 +33,11 @@ def main() -> int:
     p.add_argument("--run", required=True)
     p.add_argument("--data", default=str(ROOT / "data" / "cetvel"))
     p.add_argument("--limit", type=int, default=None, help="görev başına ilk N soru (deneme için; cetvel.json yazılmaz)")
-    p.add_argument("--batch-size", type=int, default=8)
+    p.add_argument(
+        "--batch-size", type=int, default=1,
+        help="1: dolgu yok, sonuç paketlemeden bağımsız. Daha büyük paketlerde dolgu, birbirine yakın "
+        "puanlı sorularda tahmini değiştirebilir (bfloat16 ile 48 soruda 2); karşılaştırmalarda aynı değer kullanılmalı",
+    )
     p.add_argument("--device", default="auto", choices=["auto", "mps", "cpu", "cuda"])
     p.add_argument("--dtype", default="auto", choices=["auto", "bfloat16", "float16", "float32"])
     p.add_argument("--criteria", default=str(DEFAULT_CRITERIA))
@@ -64,6 +68,12 @@ def main() -> int:
     run.mkdir(parents=True, exist_ok=True)
     pred_path = run / ("cetvel.predictions.jsonl" if not args.limit else "cetvel.deneme.jsonl")
     done: dict[str, int] = {}
+    stamp = run / "cetvel.batch_size"
+    if pred_path.exists() and not args.limit:
+        if not stamp.exists() or stamp.read_text().strip() != str(args.batch_size):
+            raise SystemExit(f"DURDURULDU: {pred_path} başka bir paket boyutuyla başlamış; dosyayı kaldır ya da aynı değeri ver")
+    if not args.limit:
+        stamp.write_text(f"{args.batch_size}\n")
     if pred_path.exists():
         with open(pred_path, encoding="utf-8") as f:
             done = {d["id"]: d["pred"] for d in map(json.loads, filter(str.strip, f))}
@@ -127,11 +137,12 @@ def main() -> int:
     result.update(
         {
             "prompt_version": PROMPT_VERSION, "model": args.model, "model_revision": revision,
-            "adapter": args.adapter, "device": device, "dtype": str(dtype), "code_commit": code_commit(),
+            "adapter": args.adapter, "batch_size": args.batch_size, "device": device, "dtype": str(dtype), "code_commit": code_commit(),
             "torch": torch.__version__, "transformers": transformers.__version__, "data_sha256": digests,
         }
     )
     (run / "cetvel.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    stamp.unlink()
     return 0
 
 
