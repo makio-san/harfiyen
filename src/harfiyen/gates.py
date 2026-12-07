@@ -317,6 +317,18 @@ def compare(
         else:
             results.append(min_ratio(name, cfg, base_runs, trained_runs))
 
+    # Bozulma belirtileri (döngü, dil kayması, kesilme): eşik değil, elle bakma uyarısı.
+    from .diagnostics import degradation_warnings
+
+    gain = [r for r in results if not r.finding and criteria["gates"][r.gate]["kind"] == "paired_gain"]
+    if gain:
+        name = f"{test}.diagnostics.json"
+        gain[0].warnings += degradation_warnings(
+            base_runs[0].extra(name),
+            [r.extra(name) for r in trained_runs],
+            criteria.get("degradation_margin", 0.0),
+        )
+
     if test in criteria["final_only_tests"]:
         log_event(
             results_root,

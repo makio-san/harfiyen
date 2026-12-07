@@ -24,6 +24,7 @@
     "ifeval_tr": {"short": 0.112, "echo": 0.277, "n_prompts": 347}
   },
   "free_point_margin": 0.10,
+  "degradation_margin": 0.02,
   "gates": {
     "ifeval_tr_gain": {
       "kind": "paired_gain", "test": "ifeval_tr", "min_mean_diff": 0.05,
