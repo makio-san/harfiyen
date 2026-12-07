@@ -47,7 +47,7 @@
     },
     "knowledge_loss": {
       "kind": "max_drop", "file": "cetvel.json", "field": "mean", "max_drop": 0.03,
-      "same_fields": ["prompt_version", "data_sha256", "device", "dtype"],
+      "same_fields": ["prompt_version", "data_sha256", "batch_size", "device", "dtype"],
       "base_condition": "A0", "trained_condition": "*"
     },
     "human_audit": {

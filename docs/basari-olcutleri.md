@@ -50,7 +50,8 @@ Son ölçüm testleri (`ifeval_tr`, `heldout`) için kod şunları zorlar:
 - **Ölçü:** üç görevin doğruluklarının düz ortalaması (`cetvel.json` içinde `mean`).
 - **Veri sürümü:** üç dosyanın SHA-256 özeti `config/gates.json` içinde; özet farklıysa ölçüm çalışmaz.
 - **Sınır:** veri setleri CETVEL'inkiyle aynı, ama istek biçimi bu projeye özgü. Sayılar CETVEL tablosuyla karşılaştırılamaz; yalnızca aynı modelin eğitim öncesi ve sonrası karşılaştırılır.
-- **Aynı ortam:** taban ve eğitilmiş model aynı cihaz, sayı türü, istek sürümü ve veriyle ölçülmeli. Farklıysa eşik denetimi uyarı verir ve taban o ortamda yeniden ölçülür.
+- **Tek tek sorma:** sorular modele birer birer verilir (paket boyutu 1). Paketli ölçümde dolgu, birbirine yakın puanlı sorularda tahmini değiştirebiliyor (Mac'te 48 soruda 2).
+- **Aynı ortam:** taban ve eğitilmiş model aynı cihaz, sayı türü, paket boyutu, istek sürümü ve veriyle ölçülmeli. Farklıysa eşik denetimi uyarı verir ve taban o ortamda yeniden ölçülür.
 
 **Elle denetim yöntemi:**
 
