@@ -24,7 +24,8 @@ Türkçe talimat takibi için doğrulanabilir ödülle eğitim. Küçük bir dil
 | `scripts/generate.py` | Yerel modelden cevap üretimi (açgözlü, tekrar cezası 1.1) |
 | `scripts/generate_api.py` | Barındırılan modelden (OpenAI uyumlu API) cevap üretimi; anahtar ortam değişkeninden okunur |
 | `src/harfiyen/audit.py` | Elle denetim: örnek seçme ve kontrol koduyla uyum hesabı |
-| `tests/` | 162 test |
+| `results/` | Koşu sonuçları ve son ölçüm testi erişim günlüğü |
+| `tests/` | 164 test |
 
 ## Kullanım
 
@@ -61,6 +62,7 @@ Son ölçüm testleri (`ifeval_tr`, `heldout`) eğitilmiş modellerle yalnızca 
   - `5116`: `first_word` "president"; istek "Cumhurbaşkanı" diyor.
   
   Sonuçları bu üçü dahil ve hariç raporlamak gerekir.
+- **Tekrar eden dört anahtar.** `1220`, `1287`, `5050` ve `5084` anahtarları veri setinde ikişer farklı istekte kullanılmış. Yükleyici ikincileri `1220#2` gibi adlandırır; ayırmazsak bir isteğe diğerinin cevabı puanlanır.
 - **Taban değerler.** Her isteğe "Merhaba dünya." yazan sahte cevap istek düzeyinde strict ≈ %11, isteği aynen yansıtan sahte cevap ≈ %27 alıyor. Eğitilmiş bir modelin skoru bu tabanlarla birlikte okunmalı.
 - **Sayım farkı.** 350 gerçek Türkçe istek metninde `naive` kelime sayımı 87 istekte, cümle sayımı 53 istekte `tr` modundan farklı çıkıyor.
 - Anahtar kelime kuralları yüzey biçimine bakar; ekli biçimleri ("işler" → "iş") tanımaz.

@@ -72,3 +72,12 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 - **Kaggle:** `notebooks/kaggle_baseline.ipynb` kullanıcının hesabında, GPU T4 x2 ile çalıştırıldı. 5 isteklik deneme geçti (31 token/sn, float32). 350 isteklik koşu "Version 1" olarak arka planda başlatıldı; bu giriş yazılırken sırada bekliyordu, sonuç yok.
 - **Elle denetim aracı:** `python -m harfiyen.audit sample|tally` eklendi (tohum 0, 100 istek, kural düzeyinde uyum).
 - **Açık kalanlar:** taban skoru, CETVEL alt kümesi, elle denetimin yapılması, Qwen4-35B-A3B'nin API ile tek seferlik ölçümü (kullanıcının API anahtarını bekliyor).
+
+## 2026-12-07: Taban cevapları geldi, anahtar hatası düzeltildi (ana oturum)
+
+- **Koşu:** Qwen3.5-2B, Kaggle GPU T4 x2, float32, kod `932482c`. 350 cevap yaklaşık 55 dakikada üretildi (yaklaşık 46 token/sn). "Version 1" arka plan koşusu bir saatten uzun süre sırada beklediği için iptal edildi; üretim etkileşimli oturumda yapıldı.
+- **Hata:** `meta.json` 346 cevap gösteriyordu. Neden: veri setinde `1220`, `1287`, `5050` ve `5084` anahtarları ikişer farklı istekte kullanılmış. Puanlayıcı cevapları anahtarla eşlediği için dört isteğe diğer isteğin cevabı puanlanmıştı.
+- **Düzeltme:** yükleyiciler tekrar eden anahtarları sırayla ayırıyor (`1220#2`). Cevap dosyası 350 satırı sırayla içerdiği için yeniden üretim gerekmedi. Kaggle'ın ürettiği ilk rapor `ifeval_tr.report.kaggle.json` olarak saklandı.
+- **Etki:** tek bir isteğin (`1220`) sonucu değişti. İstek düzeyi strict: 350 istekte 0.454 yerine 0.457; 347 istekte (birincil) 0.458 yerine **0.461** (bootstrap %95: 0.409-0.513). Sahte cevap tabanları değişmedi (0.112 ve 0.277).
+- **Erişim günlüğü:** iki puanlama kaydı var; ilki Kaggle'daki hatalı eşlemeyle, ikincisi düzeltmeden sonra yerelde.
+- **Not:** `meta.json` içindeki `n_responses: 346` eski sayımdan kalma; dosyada 350 cevap var. `truncated_this_session: 56`, yani 56 cevap 1.024 token sınırında kesildi.
