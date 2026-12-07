@@ -22,7 +22,7 @@ OUT = Path(__file__).resolve().parents[1] / "data" / "ifeval_tr.jsonl"
 
 
 def fetch_json(url: str) -> dict:
-    req = urllib.request.Request(url, headers={"User-Agent": "harfiyen-fetch"})
+    req = urllib.request.Request(url, headers={"User-Agent": "dataset-fetch/1.0"})
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read().decode("utf-8"))
 
