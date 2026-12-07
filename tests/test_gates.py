@@ -59,9 +59,18 @@ def _run(tmp_path, name, condition, flags, test="dev", seed=None, extra=None):
     keys = [str(1000 + i) for i in range(len(flags))]
     report = {"prompt_keys": keys, "prompt_strict_flags": flags}
     (d / f"{test}.report.json").write_text(json.dumps(report), encoding="utf-8")
-    for filename, content in (extra or {}).items():
+    files = {f"{test}.diagnostics.json": _diag()}
+    files.update(extra or {})
+    for filename, content in files.items():
+        if content is None:
+            continue
         (d / filename).write_text(json.dumps(content), encoding="utf-8")
     return d
+
+
+def _diag(loop=0.0, foreign=0.0, non_tr=0.0, truncated=0.0):
+    rates = {"loop": loop, "foreign_script": foreign, "non_turkish": non_tr, "truncated": truncated}
+    return {"n": 100, **{k: {"n": round(v * 100), "rate": v, "keys": []} for k, v in rates.items()}}
 
 
 def _by_gate(results):
@@ -124,6 +133,30 @@ def test_score_near_free_point_baseline_warns(tmp_path):
     res = _by_gate(compare("dev", [base], trained, criteria=_criteria(), results_root=tmp_path))
     assert res["gain"].status == PASS
     assert len(res["gain"].warnings) == 1
+
+
+def test_more_loops_or_truncation_than_the_baseline_warns(tmp_path):
+    criteria = {**_criteria(), "degradation_margin": 0.02}
+    flags = [1] * 60 + [0] * 40
+    base = _run(tmp_path, "a0", "A0", [0] * 100, extra={"dev.diagnostics.json": _diag(loop=0.05, truncated=0.16)})
+    worse = [
+        _run(tmp_path, f"b2-s{i}", "B2", flags, seed=i,
+             extra={"dev.diagnostics.json": _diag(loop=0.05 + 0.1 * (i == 2), truncated=0.17)})
+        for i in range(3)
+    ]
+    res = _by_gate(compare("dev", [base], worse, criteria=criteria, results_root=tmp_path))
+    assert res["gain"].status == PASS  # uyarı durumu değiştirmez
+    assert len(res["gain"].warnings) == 1 and "tekrar döngüsü" in res["gain"].warnings[0]
+
+
+def test_missing_diagnostics_warns(tmp_path):
+    base = _run(tmp_path, "a0", "A0", [0] * 100)
+    trained = [
+        _run(tmp_path, f"b2-s{i}", "B2", [1] * 60 + [0] * 40, seed=i, extra={"dev.diagnostics.json": None})
+        for i in range(3)
+    ]
+    res = _by_gate(compare("dev", [base], trained, criteria=_criteria(), results_root=tmp_path))
+    assert len(res["gain"].warnings) == 1 and "eksik" in res["gain"].warnings[0]
 
 
 def test_final_test_needs_flag_and_lock_and_is_logged(tmp_path):
