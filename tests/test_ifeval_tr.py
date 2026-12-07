@@ -5,7 +5,7 @@ import pytest
 
 from harfiyen.constraints import REGISTRY, check
 from harfiyen.gates import sha256_file
-from harfiyen.ifeval_tr import load_rows, main, parse_row, score
+from harfiyen.ifeval_tr import load_responses, load_rows, main, parse_row, score, unique_keys
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "ifeval_tr.jsonl"
 needs_data = pytest.mark.skipif(
@@ -34,6 +34,25 @@ def test_parse_row_rejects_length_mismatch():
     raw = {"key": 1, "prompt": "p", "instruction_id_list": ["punctuation:no_comma"], "kwargs": []}
     with pytest.raises(ValueError):
         parse_row(raw)
+
+
+def test_unique_keys_disambiguates_repeats_in_order():
+    assert unique_keys(["1", "2", "1", "3", "1"]) == ["1", "2", "1#2", "3", "1#3"]
+
+
+def test_rows_and_responses_with_duplicate_keys_stay_paired(tmp_path):
+    data = tmp_path / "data.jsonl"
+    rows = [
+        {"key": "7", "prompt": "a", "instruction_id_list": ["punctuation:no_comma"], "kwargs": [{}]},
+        {"key": "7", "prompt": "b", "instruction_id_list": ["punctuation:no_comma"], "kwargs": [{}]},
+    ]
+    data.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    resp = tmp_path / "resp.jsonl"
+    resp.write_text('{"key": "7", "response": "x, y"}\n{"key": "7", "response": "x y"}\n', encoding="utf-8")
+    loaded = load_rows(data)
+    assert [r["key"] for r in loaded] == ["7", "7#2"]
+    rep = score(loaded, load_responses(resp))
+    assert rep.prompt_strict_flags == [False, True]  # her istek kendi cevabıyla puanlanır
 
 
 def test_score_small_example():
@@ -86,6 +105,9 @@ def test_dataset_has_350_rows_and_only_registered_rules():
     rows = load_rows(DATA)
     ids = {i for r in rows for i in r["instruction_id_list"]}
     assert len(rows) == 350
+    keys = [r["key"] for r in rows]
+    assert len(set(keys)) == 350  # tekrar eden dört anahtar ayrıldı
+    assert {"1220#2", "1287#2", "5050#2", "5084#2"} <= set(keys)
     assert ids <= set(REGISTRY), ids - set(REGISTRY)
     assert ids == set(REGISTRY)  # 24 kuralın hepsi veri setinde geçiyor
 
