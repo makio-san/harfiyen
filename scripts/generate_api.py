@@ -30,20 +30,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from harfiyen.ifeval_tr import load_rows  # noqa: E402
+from harfiyen.ifeval_tr import load_response_records, load_rows  # noqa: E402
 
 RETRY_STATUS = {408, 429, 500, 502, 503, 504}
 
 
 def load_done(path: Path) -> dict[str, dict]:
-    done: dict[str, dict] = {}
-    if path.exists():
-        with open(path, encoding="utf-8") as f:
-            for line in f:
-                if line.strip():
-                    d = json.loads(line)
-                    done[str(d["key"])] = d
-    return done
+    return {rec["key"]: rec for rec in load_response_records(path)} if path.exists() else {}
 
 
 def build_body(model: str, prompt: str, args: argparse.Namespace) -> dict:

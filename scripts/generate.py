@@ -22,19 +22,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from harfiyen.ifeval_tr import load_rows  # noqa: E402
+from harfiyen.ifeval_tr import load_responses, load_rows  # noqa: E402
 
 
 def load_done(path: Path) -> dict[str, str]:
-    if not path.exists():
-        return {}
-    done = {}
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            if line.strip():
-                d = json.loads(line)
-                done[str(d["key"])] = d["response"]
-    return done
+    return load_responses(path) if path.exists() else {}
 
 
 def code_commit() -> str | None:
