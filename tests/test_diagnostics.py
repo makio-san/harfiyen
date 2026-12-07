@@ -40,7 +40,7 @@ def test_non_turkish_needs_a_long_text_without_turkish_letters():
 def test_diagnose_counts_each_kind_and_reads_truncation_from_records():
     records = [
         {"key": "1", "response": TURKISH, "truncated": False},
-        {"key": "2", "response": "tekrar ediyorum " * 100, "truncated": True},
+        {"key": "2", "response": "döngüye giriyorum " * 100, "truncated": True},
         {"key": "3", "response": LONG_ENGLISH, "finish_reason": "stop"},
         {"key": "4", "response": TURKISH + "可以", "finish_reason": "length"},
     ]
