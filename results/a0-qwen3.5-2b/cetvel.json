@@ -1,0 +1,40 @@
+{
+  "mean": 0.5887558578987151,
+  "chance_mean": 0.3275510204081636,
+  "n": 1792,
+  "tasks": {
+    "exams_tr": {
+      "n": 392,
+      "correct": 186,
+      "chance": 0.23265306122449078,
+      "acc": 0.4744897959183674
+    },
+    "belebele_tr": {
+      "n": 900,
+      "correct": 583,
+      "chance": 0.25,
+      "acc": 0.6477777777777778
+    },
+    "xcopa_tr": {
+      "n": 500,
+      "correct": 322,
+      "chance": 0.5,
+      "acc": 0.644
+    }
+  },
+  "prompt_version": 1,
+  "model": "Qwen/Qwen3.5-2B",
+  "model_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "adapter": null,
+  "batch_size": 1,
+  "device": "mps",
+  "dtype": "torch.bfloat16",
+  "code_commit": "3a8fb17887cd10961b84970934fe11194d7b22c4",
+  "torch": "2.15.0",
+  "transformers": "5.24.1",
+  "data_sha256": {
+    "exams_tr": "e6ab4756bcd77c28d63ed3cbcb952926d3cb31eb39a0002251a33eaa47fa0232",
+    "belebele_tr": "762537ba3a0c53a0041fe7231502a63b2a1e8c10b792941ed8d7d7e9ddf5b19f",
+    "xcopa_tr": "86c1d7404f3d7954f37c800ed04e522984cc97da271e620f8a63589aca3bb1a1"
+  }
+}
