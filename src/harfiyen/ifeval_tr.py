@@ -55,19 +55,39 @@ def parse_row(raw: Mapping) -> dict:
     }
 
 
+def unique_keys(keys: Sequence[str]) -> list[str]:
+    """Tekrar eden anahtarları sırayla ayırır: ikinci "1220" -> "1220#2".
+
+    bezir/IFEval_tr'de dört anahtar (1220, 1287, 5050, 5084) ikişer farklı istekte kullanılmış.
+    Cevaplar anahtarla eşlendiği için ayırmazsak bir isteğe diğerinin cevabı puanlanır.
+    """
+    seen: dict[str, int] = {}
+    out = []
+    for k in keys:
+        seen[k] = seen.get(k, 0) + 1
+        out.append(k if seen[k] == 1 else f"{k}#{seen[k]}")
+    return out
+
+
 def load_rows(path) -> list[dict]:
     with open(path, encoding="utf-8") as f:
-        return [parse_row(json.loads(line)) for line in f if line.strip()]
+        rows = [parse_row(json.loads(line)) for line in f if line.strip()]
+    for row, key in zip(rows, unique_keys([r["key"] for r in rows])):
+        row["key"] = key
+    return rows
+
+
+def load_response_records(path) -> list[dict]:
+    """Cevap dosyasının satırları; tekrar eden anahtarlar load_rows ile aynı kuralla ayrılır."""
+    with open(path, encoding="utf-8") as f:
+        records = [json.loads(line) for line in f if line.strip()]
+    for rec, key in zip(records, unique_keys([str(r["key"]) for r in records])):
+        rec["key"] = key
+    return records
 
 
 def load_responses(path) -> dict[str, str]:
-    out: dict[str, str] = {}
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            if line.strip():
-                d = json.loads(line)
-                out[str(d["key"])] = d["response"]
-    return out
+    return {rec["key"]: rec["response"] for rec in load_response_records(path)}
 
 
 def loose_variants(response: str) -> list[str]:
