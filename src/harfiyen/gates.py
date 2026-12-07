@@ -240,7 +240,14 @@ def max_drop(name: str, cfg: dict, base_runs: list[Run], trained_runs: list[Run]
         return GateResult(name, NO_DATA, f"{cfg['file']} eksik")
     drop = sum(b) / len(b) - sum(t) / len(t)
     status = PASS if drop <= cfg["max_drop"] else WORSE
-    return GateResult(name, status, f"düşüş {drop:+.3f} (sınır {cfg['max_drop']:.3f})", {"drop": drop})
+    result = GateResult(name, status, f"düşüş {drop:+.3f} (sınır {cfg['max_drop']:.3f})", {"drop": drop})
+    # Taban ve eğitilmiş ölçüm aynı koşullarda yapılmadıysa fark ölçüm ortamından da gelebilir.
+    files = [d for d in (r.extra(cfg["file"]) for r in base_runs + trained_runs) if d is not None]
+    for key in cfg.get("same_fields", []):
+        seen = {json.dumps(d.get(key), sort_keys=True) for d in files}
+        if len(seen) > 1:
+            result.warnings.append(f"{cfg['file']}: '{key}' koşular arasında farklı; tabanı aynı ortamda yeniden ölç")
+    return result
 
 
 def min_ratio(name: str, cfg: dict, base_runs: list[Run], trained_runs: list[Run]) -> GateResult:
