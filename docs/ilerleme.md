@@ -64,3 +64,11 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 - Sonuç: Claude Code kancayı gerçekten çağırıyor; boşluklu proje yolunda göreli komut çalışıyor.
 - Model: Opus 5.5 (`claude-opus-5-5`).
 - Normal denetim adımları (durum, testler, ölçüm) bu çağrıda uygulanmadı.
+
+## 2026-12-07: Aşama 1, taban ölçümü başlatıldı (ana oturum)
+
+- **Üretim ayarı:** hız denemesinde rastgelesiz üretimde Qwen3.5-0.8B'nin 5 cevabından 4'ü tekrar döngüsüne girip kesildi. Kullanıcı kararıyla `repetition_penalty` 1.1 eklendi; ölçüt belgesine ve `config/gates.json` dosyasına yazıldı.
+- **Model:** 0.8B bu ayarla da 5 cevaptan 3'ünde kesildi; aynı istek CPU'da aynı cevabı verdi, yani sorun kurulumda değil. Qwen3.5-2B'de 5 cevaptan 1'i kesildi. Taban ölçümü 2B ile yapılıyor.
+- **Kaggle:** `notebooks/kaggle_baseline.ipynb` kullanıcının hesabında, GPU T4 x2 ile çalıştırıldı. 5 isteklik deneme geçti (31 token/sn, float32). 350 isteklik koşu "Version 1" olarak arka planda başlatıldı; bu giriş yazılırken sırada bekliyordu, sonuç yok.
+- **Elle denetim aracı:** `python -m harfiyen.audit sample|tally` eklendi (tohum 0, 100 istek, kural düzeyinde uyum).
+- **Açık kalanlar:** taban skoru, CETVEL alt kümesi, elle denetimin yapılması, Qwen4-35B-A3B'nin API ile tek seferlik ölçümü (kullanıcının API anahtarını bekliyor).
