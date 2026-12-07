@@ -133,3 +133,23 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 5. `free_point_baselines` uyarısına döngü ve dil kayması için benzer bir elle bakma uyarısı eklenmeli mi.
 
 **Önerilen karar:** DUR (Aşama 1 içinde kal). Taban skoru doğru ve kayıtlı; ama çıkış koşulunun iki parçası (CETVEL ve elle denetim) eksik. Kararı kullanıcı verir.
+
+## 2026-12-08: Denetimin istediği kararlar, bozulma sayıları, CETVEL taban ölçümü (ana oturum)
+
+- **Kararlar** (kullanıcı "sormadan ilerle" dedi; öneriler olduğu gibi uygulandı, ayrıntı `docs/basari-olcutleri.md` "Değişiklikler"): kesilen ve döngüye giren cevaplar puanı değiştirmez ama sayılır; 5 puan eşiği aynı; `repeat_prompt` testte özgün IFEval gibi, açık eğitim ödülündeki korumayla kapatılacak (kodu Aşama 3'te); döngü ve dil kayması için uyarı eklendi.
+- **Bozulma sayıları** (`python -m harfiyen.diagnostics`, `results/a0-qwen3.5-2b/ifeval_tr.diagnostics.json`): 350 cevapta tekrar döngüsü 19, yabancı yazı 2 (1954, 2515), Türkçe olmayan 1 (5095), kesilen 56 (kaynak: meta; hangi cevaplar olduğu kayıtlı değil). Denetçinin sayılarıyla aynı.
+- **Kayıt düzeltmeleri:** `meta.json` içinde `n_responses` 350 yapıldı; `model_revision` `15852e8c` olarak eklendi (koşu sırasında kaydedilmemişti; Hub'da modelin son değişikliği 2026-03-02, koşudan önce). `scripts/generate.py` artık sürümü ve cevap başına kesilmeyi kaydediyor.
+- **CETVEL alt kümesi:** `exams_tr` (392), `belebele_tr` (900), `xcopa_tr` (500); toplam 1.792 soru. Veri özetleri `config/gates.json` içinde.
+- **CETVEL A0** (`results/a0-qwen3.5-2b/cetvel.json`; Mac, MPS, bfloat16, paket boyutu 1, kod `3a8fb17`, 2.070 sn):
+
+| Görev | Doğru | Doğruluk | Şans |
+|---|---|---|---|
+| `exams_tr` | 186/392 | 0.474 | 0.233 |
+| `belebele_tr` | 583/900 | 0.648 | 0.250 |
+| `xcopa_tr` | 322/500 | 0.644 | 0.500 |
+| Ortalama (`mean`) | | 0.589 | 0.328 |
+
+- **Ölçüm oynaklığı:** aynı ölçüm önce 8'li ve 2'li paketlerle yapılmıştı (ortalama 0.589; görevler 0.480 / 0.642 / 0.646). Tek tek sormayla 1.792 tahminden 29'u farklı (%1,6); ortalama aynı kaldı, görev doğrulukları en çok 0,6 puan oynadı. Paketli sonuç depoya girmedi; betiğin varsayılanı paket boyutu 1 yapıldı.
+- **Sınır:** bu sayı Mac'te ölçüldü. Eğitilmiş modeller başka ortamda (Kaggle, cuda) ölçülecekse A0 orada yeniden ölçülmeli; eşik denetimi ortam farkında uyarı verir. İlk token 1.792 sorunun 16'sında harf değildi; yine de harf puanları karşılaştırıldı.
+- **Elle denetim:** sayfa üretildi (`results/a0-qwen3.5-2b/audit_sheet.jsonl`, 100 istek, 140 kural; tıklamalı sayfa `python -m harfiyen.audit page`). Kararlar kullanıcıdan bekleniyor; `audit.json` henüz yok.
+- **Aşama 1 durumu:** taban skoru ve CETVEL kayıtlı; elle denetim eksik. Kilit (Aşama 2) elle denetimden sonra.
