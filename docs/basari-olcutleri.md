@@ -38,7 +38,19 @@ Son ölçüm testleri (`ifeval_tr`, `heldout`) için kod şunları zorlar:
 
 **Veri sürümü:** IFEval-TR veri dosyasının SHA-256 özeti `config/gates.json` içinde kayıtlı (`fb267a55...`). Özet farklıysa puanlayıcı çalışmaz.
 
-**CETVEL alt kümesi:** henüz tanımlı değil. Aşama 1'de, v1 kilidinden önce belirlenir.
+**CETVEL alt kümesi:** CETVEL'in çoktan seçmeli görevlerinden üçü, toplam 1.792 soru:
+
+| Görev | Ne ölçer | Kaynak | Soru |
+|---|---|---|---|
+| `exams_tr` | Okul bilgisi (lise sınav soruları) | `mhardalov/exams`, `crosslingual_tr`, `validation` | 392 (cevap anahtarı bozuk 1 satır atıldı) |
+| `belebele_tr` | Okuduğunu anlama | `facebook/belebele`, `tur_Latn`, `test` | 900 |
+| `xcopa_tr` | Neden-sonuç, sağduyu | `cambridgeltl/xcopa`, `tr`, `test` | 500 |
+
+- **Ölçüm:** soru sohbet biçiminde sorulur ("Yalnızca doğru seçeneğin harfini yaz."); modelin ilk cevap token'ında seçenek harflerine verdiği puanlardan en yükseği cevabı sayılır. Üretim ve rastgelelik yoktur. Kod: [`src/harfiyen/cetvel.py`](../src/harfiyen/cetvel.py), [`scripts/eval_cetvel.py`](../scripts/eval_cetvel.py).
+- **Ölçü:** üç görevin doğruluklarının düz ortalaması (`cetvel.json` içinde `mean`).
+- **Veri sürümü:** üç dosyanın SHA-256 özeti `config/gates.json` içinde; özet farklıysa ölçüm çalışmaz.
+- **Sınır:** veri setleri CETVEL'inkiyle aynı, ama istek biçimi bu projeye özgü. Sayılar CETVEL tablosuyla karşılaştırılamaz; yalnızca aynı modelin eğitim öncesi ve sonrası karşılaştırılır.
+- **Aynı ortam:** taban ve eğitilmiş model aynı cihaz, sayı türü, istek sürümü ve veriyle ölçülmeli. Farklıysa eşik denetimi uyarı verir ve taban o ortamda yeniden ölçülür.
 
 **Elle denetim yöntemi:**
 
@@ -46,6 +58,7 @@ Son ölçüm testleri (`ifeval_tr`, `heldout`) için kod şunları zorlar:
 2. Bu isteklerdeki her kural için bir insan "uydu" ya da "uymadı" der, kontrol kodunun kararını görmeden.
 3. Uyum = kontrol koduyla aynı karar verilen kural sayısı / toplam kural sayısı. Toplam en az 100 kural olmalı.
 4. Sonuç `results/<koşu>/audit.json` dosyasına yazılır: `{"n": <kural sayısı>, "agree": <aynı karar>, "n_prompts": 100, "seed": 0}`.
+5. Kararlar bir sayfada tıklanarak verilir (`python -m harfiyen.audit page`). Sayfa her kuralı tek cümleyle yazar, kontrol kodunun kararını göstermez; kelime ve karakter sayısı gibi yardımcı sayımları tarayıcıda, kontrol kodundan bağımsız hesaplar.
 
 ## Ana ölçü
 
@@ -70,6 +83,20 @@ Ek uyarılar (eşik değil, elle bakma nedeni):
 
 - Eğitilmiş modelin skoru, isteği yansıtan sahte cevabın skoruna (347 istekte %27,7) 10 puandan yakınsa.
 - Elle denetimde cevaplar Türkçe değilse, konu dışıysa ya da tabana göre daha çok tekrar içeriyorsa.
+- Bozulma belirtilerinden biri eğitilmiş modelde tabandan 2 puandan fazla yüksekse. Belirtiler her koşuda sayılır (`python -m harfiyen.diagnostics`, çıktı `<test>.diagnostics.json`): tekrar döngüsü (4'lü kelime gruplarının yarısından fazlası tekrar), yabancı yazı (Çince, Kiril gibi), Türkçe olmayan cevap (uzun ama Türkçeye özgü harf yok), uzunluk sınırında kesilen cevap. Bozulma ölçümü eksikse de uyarı verilir.
+
+**Kesilen ve döngüye giren cevaplar puanı değiştirmez.** Strict doğruluk özgün IFEval'deki gibi hesaplanır: kurala uyan cevap, kesik ya da tekrarlı olsa da geçer. Bu yüzden ana ölçü tek başına okunmaz; her sonuç bozulma sayılarıyla birlikte raporlanır.
+
+## Eğitim ödülü korumaları
+
+Test puanlaması özgün IFEval mantığında kalır. Eğitim ödülü (Aşama 3'te yazılacak) ise kontrol kodunun bilinen açıklarını kapatır; yoksa model kurala uymayı değil açığı kullanmayı öğrenebilir. Aşağıdakilerden biri varsa ödül 0 olur:
+
+1. Cevap tekrar döngüsünde (yukarıdaki ölçüyle).
+2. Cevap Türkçe değil ya da yabancı yazı içeriyor (istek bunu istemediyse).
+3. Cevap uzunluk sınırında kesilmiş.
+4. "İsteği tekrar et" kuralında, tekrardan sonra gerçek bir cevap yok.
+
+Bu korumalar yalnızca ödülde kullanılır; `ifeval_tr`, `heldout` ve `dev` puanlarını değiştirmez.
 
 Eşik değerleri (5 puan, 3 puan, %95) bir kaynaktan alınmadı; bu projenin önerisidir. 5 puan eşiğinin gerekçesi, 350 istekte tek bir sonucun yaklaşık ±5 puan oynamasıdır.
 
@@ -109,3 +136,4 @@ Eşik değerleri (5 puan, 3 puan, %95) bir kaynaktan alınmadı; bu projenin ön
 ## Değişiklikler
 
 - v0 (2026-11-29): ilk taslak. Aynı gün, kilitten önce ve hiçbir model sonucu görülmeden, ilk denetimin uyarıları üzerine şunlar eklendi: modeller, veri özeti denetimi, puanlamanın da kilide bağlanması, 347 isteğe göre sahte cevap tabanları (%11,2 ve %27,7), elle denetim yöntemi, YETERSİZ ÖRNEK durumu, CETVEL notu ve kural 6. Aşama 1'deki hız denemesinde rastgelesiz üretimde 5 cevabın 4'ü tekrar döngüsüne girip kesildiği için üretim ayarına `repetition_penalty` 1.1 eklendi (kullanıcı kararı, 2026-12-07). Taban cevapları doğrulanırken veri setinde dört anahtarın (1220, 1287, 5050, 5084) ikişer farklı istekte kullanıldığı görüldü; yükleyici bunları sırayla ayıracak şekilde düzeltildi (2026-12-07). Düzeltme tek bir isteğin sonucunu değiştirdi; sahte cevap tabanları değişmedi.
+- v0 (2026-12-07, Aşama 1 denetiminden sonra, kilitten önce; yalnızca A0 taban sonucu görülmüştü): denetimin karar istediği beş konu şöyle bağlandı. (1) Kesilen ve döngüye giren cevaplar puanı değiştirmez; bozulma belirtileri her koşuda sayılır ve tabandan 2 puandan fazla artış uyarıdır. (2) 5 puan eşiği değişmedi: taban 0,461 ile ulaşılabilir ve gürültünün üstünde. (3) CETVEL alt kümesi tanımlandı (üç görev, 1.792 soru) ve aynı ortam uyarısı eklendi. (4) `repeat_prompt` kontrolü testte özgün IFEval gibi kalır; açık, eğitim ödülündeki korumayla kapatılır. (5) Döngü ve dil kayması için elle bakma uyarısı ve ödül korumaları eklendi. Elle denetim için tıklamalı sayfa eklendi.
