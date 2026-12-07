@@ -23,7 +23,8 @@ Türkçe talimat takibi için doğrulanabilir ödülle eğitim. Küçük bir dil
 | `scripts/hooks/denetci_yazma_siniri.py` | Denetçinin yalnızca günlüğe ve `results/` altına yazabilmesini sağlayan kanca |
 | `scripts/generate.py` | Yerel modelden cevap üretimi (açgözlü, tekrar cezası 1.1) |
 | `scripts/generate_api.py` | Barındırılan modelden (OpenAI uyumlu API) cevap üretimi; anahtar ortam değişkeninden okunur |
-| `tests/` | 158 test |
+| `src/harfiyen/audit.py` | Elle denetim: örnek seçme ve kontrol koduyla uyum hesabı |
+| `tests/` | 162 test |
 
 ## Kullanım
 
