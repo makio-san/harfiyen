@@ -25,8 +25,8 @@ Makine okunur kopya: [`config/gates.json`](../config/gates.json). Eşik denetim 
 | Test | Ne için | Ne zaman |
 |---|---|---|
 | `dev`: geliştirme seti (eğitimde olmayan temel istekler, eğitim kural türleri) | Ara kararlar: pilot, kontrol noktası, ayar | Her zaman |
-| `ifeval_tr`: IFEval-TR, 350 istek | Son ölçüm, görülen kural türleri | A0 taban ölçümü ve Aşama 6 |
-| `heldout`: eğitimden çıkarılan kural türleri, en az 500 istek | Son ölçüm, genelleme | Aşama 6 |
+| `ifeval_tr`: IFEval-TR, 350 istek | Son ölçüm, 24 kural türünün hepsi (18'i eğitimde görülen, 6'sı dışarıda bırakılan) | A0 taban ölçümü ve Aşama 6 |
+| `heldout`: yalnızca eğitimden çıkarılan 6 kural türü, en az 500 istek (tanım aşağıda) | Son ölçüm, genelleme | A0 ve Aşama 6 |
 | `cetvel`: CETVEL alt kümesi | Bilgi kaybı | A0 ve Aşama 6 |
 | Elle denetim | Kontrol kodu, kodu görmeyen bağımsız denetçilerle aynı kararı veriyor mu, cevaplar bozuluyor mu | A0 ve Aşama 6 |
 
@@ -51,7 +51,7 @@ Son ölçüm testleri (`ifeval_tr`, `heldout`) için kod şunları zorlar:
 - **Veri sürümü:** üç dosyanın SHA-256 özeti `config/gates.json` içinde; özet farklıysa ölçüm çalışmaz.
 - **Sınır:** veri setleri CETVEL'inkiyle aynı, ama istek biçimi bu projeye özgü. Sayılar CETVEL tablosuyla karşılaştırılamaz; yalnızca aynı modelin eğitim öncesi ve sonrası karşılaştırılır.
 - **Tek tek sorma:** sorular modele birer birer verilir (paket boyutu 1). Paketli ölçümde dolgu, birbirine yakın puanlı sorularda tahmini değiştirebiliyor (Mac'te 48 soruda 2).
-- **Aynı ortam:** taban ve eğitilmiş model aynı cihaz, sayı türü, paket boyutu, istek sürümü ve veriyle ölçülmeli. Farklıysa eşik denetimi uyarı verir ve taban o ortamda yeniden ölçülür.
+- **Aynı ortam:** taban ve eğitilmiş model aynı cihaz, sayı türü, paket boyutu, istek sürümü ve veriyle ölçülmeli. Farklıysa eşik denetimi uyarı verir. Bu yüzden A0, eğitilmiş modellerin ölçüldüğü ortamda (Kaggle, cuda) yeniden ölçülür; `knowledge_loss` eşiği o ölçümle hesaplanır. Mac'teki A0 ölçümü (0,589) yalnızca ön bilgidir.
 
 **Elle denetim yöntemi:**
 
@@ -60,6 +60,21 @@ Son ölçüm testleri (`ifeval_tr`, `heldout`) için kod şunları zorlar:
 3. Uyum = kontrol koduyla aynı karar verilen kural sayısı / toplam kural sayısı. Toplam en az 100 kural olmalı.
 4. Sonuç `results/<koşu>/audit.json` dosyasına yazılır: `{"n": <kural sayısı>, "agree": <aynı karar>, "n_prompts": 100, "seed": 0}`.
 5. Kararlar bir sayfada tıklanarak verilir (`python -m harfiyen.audit page`). Sayfa her kuralı tek cümleyle yazar, kontrol kodunun kararını göstermez; kelime ve karakter sayısı gibi yardımcı sayımları tarayıcıda, kontrol kodundan bağımsız hesaplar.
+6. **Yorum kılavuzu** (A0 denetiminde denetçilerin ayrıştığı durumlar; sonraki denetimlerde denetçilere verilir):
+   - Bitiş ifadesi: ifade en sonda ama tırnak içindeyse **uydu** (insan kararı, 1128). İfadeden sonra başka kelime ya da cümle varsa uymadı.
+   - "Tamamı tırnak içinde": cevap tek bir tırnak çiftinin içinde olmalı. Arada tırnak dışı metin varsa **uymadı**. Kontrol kodu burada daha gevşektir (yalnızca ilk ve son karaktere bakar, özgün IFEval gibi); bu bilinen bir ayrışmadır ve uyum hesabına ayrışma olarak girer.
+   - Vurgu: çift yıldızlı kalın yazı (`**...**`) vurgu sayılır. İstekteki örneğin aynen kopyalanması da sayılır.
+   - Kelime sayma: kelimenin ekli biçimleri ("savaş" için "savaşlar") sayılır.
+   - Dipnot: not cevabın sonunda olmalı; yalnızca başta duran not **uymadı**.
+7. **Aşama 6 denetimi:** her eğitilmiş koşulun tohum 0 koşusu denetlenir. `ifeval_tr` birincil isteklerinden tohum 0 ile 100 istek, `heldout` isteklerinden tohum 0 ile 50 istek seçilir. Etiketleme A0'daki gibidir: iki farklı modelden iki kör denetçi, ayrışan ya da emin olunmayan kurallarda üçüncü modelle çoğunluk; insan kararı varsa o geçerlidir. Denetçiler ayrıca Türkçe olmayan, konu dışı ve tekrar eden cevapları sayar. Denetçilerin üçü de aynı model ailesindendir; aynı yanlışı birlikte yapabilirler ve bu, raporda sınır olarak yazılır.
+
+**`heldout` tanımı:**
+
+- **Dışarıda bırakılan 6 kural türü** (her aileden biri; ailedeki bir kardeş tür eğitimde kalır): `change_case:capital_word_frequency`, `detectable_content:postscript`, `detectable_format:number_bullet_lists`, `keywords:letter_frequency`, `length_constraints:number_paragraphs`, `startend:end_checker`. Liste `config/gates.json` `heldout.rule_types` içinde.
+- **Eğitim ve `dev` verisi** yalnızca kalan 18 türü kullanır; bu 6 türden hiçbir kural, hiçbir eğitim isteğinde yer almaz.
+- **İçerik:** en az 500 istek. Her istekte 1 ya da 2 kural vardır ve hepsi bu 6 türdendir. Temel istekler (konular) eğitimde, `dev`'de ve IFEval-TR'de yoktur. İstek metni ile kuralın argümanları aynı şablondan üretilir; böylece IFEval-TR'deki türden uyuşmazlık olmaz.
+- **Dondurma:** set Aşama 3'te üretilir, SHA-256 özeti `config/gates.json` içine yazılır ve ilk eğitimden önce commit edilir. Özet yazılmadan `heldout` puanlanamaz (kod durdurur). A0 ve sahte cevap tabanları aynı anda ölçülür.
+- **Sınır:** türler A0'ın tür bazındaki skorları görüldükten sonra seçildi. Seçim ölçütü yapıydı (aile başına bir tür), skor değildi; yine de bu kayda geçer. IFEval-TR bu 6 türü de içerdiği için `ifeval_tr_gain` hem görülen hem görülmeyen türleri karışık ölçer; raporda IFEval-TR sonucu ayrıca "eğitimde görülen 18 tür" ve "dışarıda bırakılan 6 tür" diye ikiye bölünerek verilir (bulgu, eşik değil).
 
 ## Ana ölçü
 
@@ -99,7 +114,7 @@ Test puanlaması özgün IFEval mantığında kalır. Eğitim ödülü (Aşama 3
 5. "Cevabın tamamı tırnak içinde olsun" kuralında, ilk ve son tırnağın arasında başka tırnak var (tırnaklı başlık, tırnaksız giriş, tırnaklı gövde kalıbı).
 6. "Şu ifadeyle bitir" kuralında, ifadeden sonra tırnak dahil herhangi bir karakter var.
 
-Bu korumalar yalnızca ödülde kullanılır; `ifeval_tr`, `heldout` ve `dev` puanlarını değiştirmez.
+Bu korumalar yalnızca ödülde kullanılır; `ifeval_tr`, `heldout` ve `dev` puanlarını değiştirmez. Ödül bilerek testten katıdır: örneğin 6. koruma, testte ve insan denetiminde "uydu" sayılan tırnaklı bitişi ödüllendirmez. Amaç modelin açığı değil kuralın düz halini öğrenmesidir.
 
 Eşik değerleri (5 puan, 3 puan, %95) bir kaynaktan alınmadı; bu projenin önerisidir. 5 puan eşiğinin gerekçesi, 350 istekte tek bir sonucun yaklaşık ±5 puan oynamasıdır.
 
@@ -129,7 +144,7 @@ Eşik değerleri (5 puan, 3 puan, %95) bir kaynaktan alınmadı; bu projenin ön
 
 ## Değişmez kurallar
 
-1. Kilitten sonra eşikler, testler ve hariç tutulan istekler değişmez.
+1. Kilitten sonra eşikler, testler, hariç tutulan istekler ve `heldout` tür listesi değişmez. Tek istisna: Aşama 3'te üretilen `heldout` ve `dev` verilerinin SHA-256 özetleri ile bunların A0 ve sahte cevap tabanları, ilk eğitimden önce eklenir.
 2. Son ölçüm testleri karar vermek için kullanılmaz.
 3. Tüm koşular raporlanır; yalnızca en iyisi seçilmez. "Kanıt yok" ve olumsuz sonuçlar da yazılır.
 4. Her sayı bir komut çıktısına ya da sonuç dosyasına dayanır.
@@ -146,4 +161,5 @@ Eşik değerleri (5 puan, 3 puan, %95) bir kaynaktan alınmadı; bu projenin ön
 - v0 (2026-12-08, kilitten önce): elle denetimde emin olunmayan 9 kuraldan 1'ine insan baktı (1128), kalan 8'i kullanıcı isteğiyle üçüncü bir model denetçiye verildi; yöntem maddesi buna göre yazıldı. Denetçi (ikinci Aşama 1 denetimi) bu 9 kurala insan bakmasını istemişti; bu istek 8 kuralda karşılanmadı. Kalan risk: üç model de aynı aileden, aynı yanlışı birlikte yapabilirler.
 - v0 (2026-12-08, kilitten önce; yalnızca A0 taban sonucu görülmüştü): yazılı bir çıkarma kuralı kondu ve 350 isteğin hepsi bu kurala göre tarandı (üç model okuyucu, her bulgu ana oturumda istek metniyle karşılaştırılarak doğrulandı; insan taraması değil). Dokuz istek daha çıkarıldı: 1174, 5053, 5101, 5026 (kullanıcı kararı) ve taramadan 1879, 3691, 2180, 5057, 1287. Birincil küme 345'ten 336'ya indi. A0 skoru 158/336 = 0,470 (bootstrap %95: 0,417-0,524); sahte cevap tabanları 37/336 = 0,110 ve 94/336 = 0,280. Çıkarılan 14 isteğin 12'sinde taban model "uymadı" sayılıyordu; bu yüzden taban skoru çıkarmalarla yükseldi (350 istekte 0,457). Kazanç eşiği aynı isteklerdeki eşli farka baktığı için çıkarma, eğitilmiş modelin lehine ya da aleyhine çalışmaz. Eşikler değişmedi.
 - v0 (2026-12-08, üçüncü Aşama 1 denetiminden sonra, kilitten önce): (1) Çıkarma kuralı üç istekte tutarsız uygulanmıştı; düzeltildi ve 5078, 5055, 5056 da çıkarıldı (isteğe harfiyen uyan cevap "uymadı" sayılabiliyor). Birincil küme 333 istek; A0 157/333 = 0,471 (bootstrap %95: 0,417-0,526); sahte cevap tabanları 37/333 = 0,111 ve 94/333 = 0,282. (2) Elle denetim koşulunun metni yapılan işe göre düzeltildi: ölçülen "insan uyumu" değil, kontrol kodunun kör model denetçilerle uyumudur (140 kuralın 139'u model, 1'i insan). Eşik değişmedi. Bu, baştaki "insan denetimi" koşulundan daha zayıftır; kullanıcı insan bakışını yapmamayı seçti.
+- v0 (2026-12-08, kilit hazırlığı; yalnızca A0 taban sonucu görülmüştü): üçüncü denetimin kilitten önce istediği tanımlar yazıldı. (1) `heldout`: dışarıda bırakılan 6 kural türü, içerik ve dondurma kuralı; özetsiz son ölçüm testi artık puanlanamıyor. (2) Aşama 6 denetimi: hangi koşular, kaç istek, kim etiketler; A0 denetimindeki ayrışmalardan çıkan yorum kılavuzu. (3) CETVEL: A0 eğitilmiş modellerin ortamında yeniden ölçülür. (4) Eğitim ödülünün testten bilerek katı olduğu yazıldı. (5) `ifeval_tr` satırı düzeltildi: test 24 türün hepsini içerir. Eşikler değişmedi.
 
