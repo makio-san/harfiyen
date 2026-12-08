@@ -153,3 +153,15 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 - **Sınır:** bu sayı Mac'te ölçüldü. Eğitilmiş modeller başka ortamda (Kaggle, cuda) ölçülecekse A0 orada yeniden ölçülmeli; eşik denetimi ortam farkında uyarı verir. İlk token 1.792 sorunun 16'sında harf değildi; yine de harf puanları karşılaştırıldı.
 - **Elle denetim:** sayfa üretildi (`results/a0-qwen3.5-2b/audit_sheet.jsonl`, 100 istek, 140 kural; tıklamalı sayfa `python -m harfiyen.audit page`). Kararlar kullanıcıdan bekleniyor; `audit.json` henüz yok.
 - **Aşama 1 durumu:** taban skoru ve CETVEL kayıtlı; elle denetim eksik. Kilit (Aşama 2) elle denetimden sonra.
+
+## 2026-12-08: Taban denetimi, iki model denetçiyle (ana oturum)
+
+- **Yöntem değişti** (kullanıcı isteği; `docs/basari-olcutleri.md` "Değişiklikler"): 140 kuralı iki bağımsız model denetçi etiketledi (A: `claude-fable-5-2`, B: `claude-opus-5-5`; her biri dört parçada). Kontrol kodunu ve kodun kararını görmediler; sayımları kendi betikleriyle yaptılar. İnsan gözden geçirmesi henüz yapılmadı.
+- **Uyum:** A ile B 139/140; A ile kod 135/140; B ile kod 136/140. Kayda geçen (ayrışmada koda karşı olan karar): **135/140 = 0,964**, eşik 0,95 (`results/a0-qwen3.5-2b/audit.json`, kararlar `audit_labels.jsonl`, dolu sayfa `audit_filled.jsonl`).
+- **Kodla ayrışan 5 kural** (hepsinde kod "uydu", denetçi "uymadı"):
+  - `startend:end_checker` 1128 ve 1893: cevap istenen ifadeyle bitiyor ama ifade tırnak içinde; kod sondaki tırnağı bilerek atıyor.
+  - `startend:quotation` 1220#2 ve 1466: cevap tırnakla başlayıp tırnakla bitiyor ama arada tırnak dışı cümle var; kod yalnızca ilk ve son karaktere bakıyor (özgün IFEval gibi).
+  - `detectable_content:postscript` 1367: "Dikkat:" notu cevabın başında, sonunda değil; yalnızca A "uymadı" dedi.
+- **Veri kusuru adayları** (denetçiler fark etti; karar bekliyor): 5029'da istek "hepsi küçük harf" diyor, kural `change_case:turkish_capital` (hepsi büyük harf); 2078'de istek "birkaç madde" diyor, kural tam 1 madde istiyor. İkisi de birincil 347 isteğin içinde; ikisinde de model "uymadı" sayıldı.
+- **Emin olunmayan ama üçünün de aynı dediği 5 kural:** 1203, 1601, 1644, 5037 (çift yıldızlı kalın yazı vurgu sayılır mı), 5029 not kuralı.
+
