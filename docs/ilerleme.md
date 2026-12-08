@@ -373,3 +373,10 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 - Kilitten önceki 3. ve 4. maddeler doğal olarak Aşama 2'nin işi.
 - Kararı kullanıcı verir.
 
+## 2026-12-08: Üçüncü denetimin 1. ve 2. maddeleri (ana oturum)
+
+- **Çıkarma kuralı tutarlı uygulandı:** 5078, 5055, 5056 çıkarıldı (denetçi kodla denedi: isteğe harfiyen uyan cevap "uymadı" sayılıyor). Çıkarılan toplam 17; birincil küme **333 istek**.
+- **Sayılar:** A0 157/333 = **0.471** (bootstrap %95: 0.417-0.526); 350 istekte 0.457. Sahte cevap tabanları 0.111 ve 0.282. Denetçinin önceden hesapladığı sayılarla aynı.
+- **Elle denetim koşulunun metni** yapılan işe göre yazıldı: kontrol kodu ile kör denetçilerin uyumu (A0'da 139 model, 1 insan). "İnsan uyumu sağlandı" denmiyor.
+- **Kilit gözden geçirmesine (Aşama 2) kalanlar:** Aşama 6 denetiminin yöntemi ve tırnak, bitiş ifadesi, kalın vurgu için yorum kılavuzu; `heldout` tanımı; "A0, eğitilmiş modellerin ortamında yeniden ölçülür" cümlesi; eğitim ödülündeki 6. korumanın testten bilerek katı olduğunun kaydı.
+

@@ -28,7 +28,7 @@ Makine okunur kopya: [`config/gates.json`](../config/gates.json). Eşik denetim 
 | `ifeval_tr`: IFEval-TR, 350 istek | Son ölçüm, görülen kural türleri | A0 taban ölçümü ve Aşama 6 |
 | `heldout`: eğitimden çıkarılan kural türleri, en az 500 istek | Son ölçüm, genelleme | Aşama 6 |
 | `cetvel`: CETVEL alt kümesi | Bilgi kaybı | A0 ve Aşama 6 |
-| Elle denetim | Kontrol kodu insanla aynı kararı veriyor mu, cevaplar bozuluyor mu | A0 ve Aşama 6 |
+| Elle denetim | Kontrol kodu, kodu görmeyen bağımsız denetçilerle aynı kararı veriyor mu, cevaplar bozuluyor mu | A0 ve Aşama 6 |
 
 Son ölçüm testleri (`ifeval_tr`, `heldout`) için kod şunları zorlar:
 
@@ -65,7 +65,7 @@ Son ölçüm testleri (`ifeval_tr`, `heldout`) için kod şunları zorlar:
 
 **İstek düzeyi strict doğruluk:** bir istekteki *tüm* kurallara uyan cevapların oranı. Cevaplar rastgelesiz (açgözlü) üretilir; tekrar döngülerini önlemek için `repetition_penalty` 1.1, düşünme modu kapalı, en çok 1.024 yeni token. Bu ayar tüm koşullarda aynıdır.
 
-- **Birincil:** IFEval-TR'nin 336 isteği; veri hatası olan 14 istek hariç (liste `config/gates.json` `exclude_keys`, gerekçeler README). **Çıkarma kuralı:** bir kuralın sayısı, yönü, kelimesi ya da şartı istek metniyle uyuşmuyorsa ve bu yüzden isteğe harfiyen uyan bir cevap "uymadı" sayılabiliyorsa, istek çıkarılır. Kural istekten daha gevşekse ya da fark yalnızca sınır değerindeyse ("100'ü geçmesin" ile "100'den az") istek kalır. Liste kilitle birlikte donar.
+- **Birincil:** IFEval-TR'nin 333 isteği; veri hatası olan 17 istek hariç (liste `config/gates.json` `exclude_keys`, gerekçeler README). **Çıkarma kuralı:** bir kuralın sayısı, yönü, kelimesi ya da şartı istek metniyle uyuşmuyorsa ve bu yüzden isteğe harfiyen uyan bir cevap "uymadı" sayılabiliyorsa, istek çıkarılır. Kural istekten daha gevşekse ya da fark yalnızca sınır değerindeyse ("100'ü geçmesin" ile "100'den az") istek kalır. Liste kilitle birlikte donar.
 - **İkincil:** 350 isteğin tamamı. Puanlayıcı ikisini birlikte basar.
 - **Karşılaştırma:** aynı isteklerde eşleşik bootstrap (10.000 yeniden örnekleme, %95 aralık, tohum 0). Birden çok tekrarı olan koşullarda istek başına tekrarların ortalaması alınır.
 
@@ -77,12 +77,12 @@ Son ölçüm testleri (`ifeval_tr`, `heldout`) için kod şunları zorlar:
 | `heldout_gain` | Görülmemiş kural türlerinde de iyi mi? | aynı ölçüt | yalnızca görülen türlerde artış: ezber |
 | `rl_over_rft` (bulgu) | Ödüllü eğitim (B2), doğrulananlarla ince ayardan (A1) iyi mi? | aralığın alt sınırı > 0 | değilse "ödüllü eğitim ek bir şey katmıyor": geçerli bir bulgu, başarısızlık değil |
 | `knowledge_loss` | Bilgi kaybı | CETVEL ortalamasında düşüş ≤ 3 puan | daha fazlası: KÖTÜLEŞTİ |
-| `human_audit` | Kontrol kodu insanla aynı kararı veriyor mu? | uyum ≥ %95, en az 100 kural | altında: KALDI; kontrol kodu düzeltilmeden sonuçlara güvenilmez |
+| `human_audit` | Kontrol kodu, kör denetçilerle (model denetçiler; insan kararı varsa o geçerli) aynı kararı veriyor mu? Adı eski; A0'da 140 kuralın 139'unu modeller etiketledi | uyum ≥ %95, en az 100 kural | altında: KALDI; kontrol kodu düzeltilmeden sonuçlara güvenilmez |
 | `dev_gain` (bulgu) | Ara kontrol | — | yalnızca bilgi; ara kararlar için kullanılır, başarı eşiği değildir |
 
 Ek uyarılar (eşik değil, elle bakma nedeni):
 
-- Eğitilmiş modelin skoru, isteği yansıtan sahte cevabın skoruna (336 istekte %28,0) 10 puandan yakınsa.
+- Eğitilmiş modelin skoru, isteği yansıtan sahte cevabın skoruna (333 istekte %28,2) 10 puandan yakınsa.
 - Elle denetimde cevaplar Türkçe değilse, konu dışıysa ya da tabana göre daha çok tekrar içeriyorsa.
 - Bozulma belirtilerinden biri eğitilmiş modelde tabandan 2 puandan fazla yüksekse. Belirtiler her koşuda sayılır (`python -m harfiyen.diagnostics`, çıktı `<test>.diagnostics.json`): tekrar döngüsü (4'lü kelime gruplarının yarısından fazlası tekrar), yabancı yazı (Çince, Kiril gibi), Türkçe olmayan cevap (uzun ama Türkçeye özgü harf yok), uzunluk sınırında kesilen cevap. Bozulma ölçümü eksikse de uyarı verilir.
 
@@ -120,7 +120,7 @@ Eşik değerleri (5 puan, 3 puan, %95) bir kaynaktan alınmadı; bu projenin ön
 | Aşama | İş | Çıkış koşulu |
 |---|---|---|
 | 0 | Kontrol kodu ve puanlayıcı | Testler geçiyor |
-| 1 | Taban ölçümü (A0): IFEval-TR, CETVEL alt kümesinin tanımı ve ölçümü, elle denetim | Taban skoru kayıtlı; elle denetimde kontrol kodu ile insan uyumu ≥ %95 |
+| 1 | Taban ölçümü (A0): IFEval-TR, CETVEL alt kümesinin tanımı ve ölçümü, elle denetim | Taban skoru kayıtlı; kontrol kodu ile kör denetçilerin uyumu ≥ %95 (A0'da: 139 kural model denetçi, 1 kural insan) |
 | 2 | Eşikleri gözden geçir, v1 olarak kilitle | v1 commit edildi |
 | 3 | Eğitim, `dev` ve `heldout` setleri | IFEval-TR ile örtüşme denetimi temiz |
 | 4 | Pilot (0.8B, 1 tekrar, yalnızca `dev`) | Ödül artıyor, cevaplar düzgün bitiyor, `dev` düşmüyor |
@@ -145,4 +145,5 @@ Eşik değerleri (5 puan, 3 puan, %95) bir kaynaktan alınmadı; bu projenin ön
 - v0 (2026-12-08, ikinci Aşama 1 denetiminden sonra, kilitten önce): eğitim ödülü korumalarına tırnak ve bitiş ifadesi açıkları eklendi (madde 5 ve 6). Taban denetiminde kontrol kodunun "uydu", denetçilerin "uymadı" dediği beş kuralın dördü bu iki kalıptandı. Test puanlaması değişmedi.
 - v0 (2026-12-08, kilitten önce): elle denetimde emin olunmayan 9 kuraldan 1'ine insan baktı (1128), kalan 8'i kullanıcı isteğiyle üçüncü bir model denetçiye verildi; yöntem maddesi buna göre yazıldı. Denetçi (ikinci Aşama 1 denetimi) bu 9 kurala insan bakmasını istemişti; bu istek 8 kuralda karşılanmadı. Kalan risk: üç model de aynı aileden, aynı yanlışı birlikte yapabilirler.
 - v0 (2026-12-08, kilitten önce; yalnızca A0 taban sonucu görülmüştü): yazılı bir çıkarma kuralı kondu ve 350 isteğin hepsi bu kurala göre tarandı (üç model okuyucu, her bulgu ana oturumda istek metniyle karşılaştırılarak doğrulandı; insan taraması değil). Dokuz istek daha çıkarıldı: 1174, 5053, 5101, 5026 (kullanıcı kararı) ve taramadan 1879, 3691, 2180, 5057, 1287. Birincil küme 345'ten 336'ya indi. A0 skoru 158/336 = 0,470 (bootstrap %95: 0,417-0,524); sahte cevap tabanları 37/336 = 0,110 ve 94/336 = 0,280. Çıkarılan 14 isteğin 12'sinde taban model "uymadı" sayılıyordu; bu yüzden taban skoru çıkarmalarla yükseldi (350 istekte 0,457). Kazanç eşiği aynı isteklerdeki eşli farka baktığı için çıkarma, eğitilmiş modelin lehine ya da aleyhine çalışmaz. Eşikler değişmedi.
+- v0 (2026-12-08, üçüncü Aşama 1 denetiminden sonra, kilitten önce): (1) Çıkarma kuralı üç istekte tutarsız uygulanmıştı; düzeltildi ve 5078, 5055, 5056 da çıkarıldı (isteğe harfiyen uyan cevap "uymadı" sayılabiliyor). Birincil küme 333 istek; A0 157/333 = 0,471 (bootstrap %95: 0,417-0,526); sahte cevap tabanları 37/333 = 0,111 ve 94/333 = 0,282. (2) Elle denetim koşulunun metni yapılan işe göre düzeltildi: ölçülen "insan uyumu" değil, kontrol kodunun kör model denetçilerle uyumudur (140 kuralın 139'u model, 1'i insan). Eşik değişmedi. Bu, baştaki "insan denetimi" koşulundan daha zayıftır; kullanıcı insan bakışını yapmamayı seçti.
 
