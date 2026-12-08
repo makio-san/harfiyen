@@ -253,3 +253,11 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 - Ayrıca birincil kümede kusurlu istek araması yarım kaldı ve kilitten sonra düzeltilemez.
 - 1. ve 2. maddeler bitince Aşama 2'ye geçilebilir. Kararı kullanıcı verir.
 
+## 2026-12-08: Emin olunmayan 9 kural: 1 insan, 8 üçüncü denetçi (ana oturum)
+
+- **İnsan:** kullanıcı yalnızca 1128'e baktı ve "uydu" dedi (istenen ifade tırnak içinde bitiyor; kodla aynı karar, iki denetçinin tersine). Kalan 8 kuralı agent'a bıraktı.
+- **Üçüncü denetçi** (`claude-sonnet-5-5`, kör, yalnızca bu 8 kural): çoğunluk kararları: 1203 uydu (3/3), 1220#2 uymadı (3/3), 1367 uymadı (2/3), 1466 uymadı (3/3), 1601 uydu (2/3), 1644 uydu (3/3), 1893 uymadı (3/3), 5037 uydu (3/3).
+- **Uyum:** **136/140 = 0,971** (önce 135/140; fark 1128). Kodla ayrışan 4 kural: 1220#2, 1367, 1466, 1893; hepsinde kod "uydu".
+- **Tutarsızlık notu:** 1893, 1128 ile aynı kalıpta (bitiş ifadesi tırnak içinde). İnsan 1128'e "uydu" dedi, üç denetçi 1893'e "uymadı". İnsan ölçüsü 1893'e de uygulansa uyum 137/140 olurdu; kayda çoğunluk kararı geçti.
+- **Açık kalan:** ikinci denetimin birinci maddesi (9 kurala insan bakışı) 8 kuralda karşılanmadı; kullanıcı kararı. En kötü durumda (8 kuralın hepsi koda karşı çıksa) uyum 132/140 = 0,943 olur ve eşiğin altına iner; üç denetçinin bu 8 kuraldaki kararları bunun olası olmadığını gösteriyor ama kanıtlamıyor.
+
