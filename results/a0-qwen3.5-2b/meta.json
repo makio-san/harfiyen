@@ -14,5 +14,7 @@
   "transformers": "5.24.1",
   "n_responses": 350,
   "truncated_this_session": 56,
-  "model_revision_note": "Koşu sırasında kaydedilmedi. 2026-12-07'de Hub'dan okundu; modelin son değişikliği 2026-03-02, yani koşudan önce."
+  "model_revision_note": "Koşu sırasında kaydedilmedi. 2026-12-07'de Hub'dan okundu; modelin son değişikliği 2026-03-02, yani koşudan önce.",
+  "batch_size": 8,
+  "batch_size_note": "Koşu sırasında kaydedilmedi; notebooks/kaggle_baseline.ipynb içindeki --batch-size 8 değerinden yazıldı."
 }
