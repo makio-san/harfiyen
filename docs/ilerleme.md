@@ -172,3 +172,84 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 - **Sahte cevap tabanları:** 0.113 ve 0.278 (sayılar aynı: 39 ve 96; payda 345).
 - **Denetim sayfası:** 347 istekten seçilmişti, bu iki isteği (4 kural) içeriyor; dördünde de kod ve denetçiler aynı kararı verdi. Kayıtlı uyum 135/140 = 0,964; bu dördü sayılmazsa 131/136 = 0,963.
 
+## 2026-12-08: Aşama 1 yeniden denetimi (taban, CETVEL, model denetçili elle denetim)
+
+**Aşama:** 1 (taban ölçümü). Ölçütler `v0-taslak`, kilit yok. Dal `feat/stage1-baseline`, HEAD `5827d2a`, çalışma ağacı temiz. Koşu: `results/a0-qwen3.5-2b/`.
+
+**Ne ölçüldü** (hepsi satır içi Python, `PYTHONDONTWRITEBYTECODE=1`, dosya yazmadan; puanlayıcı komutu çalıştırılmadı, erişim günlüğüne kayıt eklenmedi):
+
+- Testler: `.venv/bin/python -m pytest -q -p no:cacheprovider` → `183 passed`.
+- Durum: `gates status` → `v0-taslak | kilit: HAYIR`; tek koşu `a0-qwen3.5-2b`; erişim günlüğünde 2 puanlama kaydı (ikisi A0, `final: false`). Yeni bakış yok.
+- Veri özetleri (`shasum -a 256`): `data/ifeval_tr.jsonl` `fb267a55...` ve üç CETVEL dosyası `config/gates.json` ile aynı. Cevap dosyası `e13ad52f...`, erişim günlüğüyle aynı. `scripts/audit_ifeval_tr.py` yine 1012, 2395, 5116.
+- **Birincil skor:** `load_rows` + `score` ile yeniden puanlandı; istek bayrakları `ifeval_tr.report.json` ile 350/350 aynı, ayrıca her kural `check` ile tek tek denetlenip `all()` alındı, yine aynı. `exclude_keys` (5 istek) çıkarılınca **160/345 = 0,4638**, `bootstrap_ci` (10.000, tohum 0) **%95: 0,4116-0,5159**. 350 istekte 160/350 = 0,4571 (0,4029-0,5086). Hariç 5 isteğin beşi de başarısız. Günlükteki 0,464 (0,412-0,516) doğru.
+- **Sahte cevap tabanları** (`outputs/dummy_short.jsonl`, `outputs/dummy_echo.jsonl`; echo dosyasının 350 cevabı istekle birebir aynı): 345 istekte kısa 39/345 = 0,113 (0,081-0,148), echo 96/345 = 0,278 (0,232-0,328). `free_point_baselines` ile aynı. A0, echo tabanının 18,6 puan üstünde.
+- **CETVEL:** `cetvel.predictions.jsonl` 1.792 benzersiz soru; her tahmin harf puanlarının en büyüğü. `exams_tr` 186/392 = 0,4745, `belebele_tr` 583/900 = 0,6478, `xcopa_tr` 322/500 = 0,644; düz ortalama **0,58876**, `cetvel.json` ile aynı. Not: 44 soruda en yüksek iki harf puanı eşit (bfloat16 çözünürlüğü); bunlar ilk harf lehine çözülüyor, 18'i doğru.
+- **Elle denetim tutarlılığı:**
+  - `audit.sample(..., seed=0, exclude={1012, 2395, 5116})` `audit_sheet.jsonl` dosyasını birebir yeniden üretiyor; sayfadaki cevaplar cevap dosyasıyla aynı.
+  - `check_same_sheet(sheet, filled)` geçti; `tally(audit_filled)` → 135/140 = **0,9643**, ayrışmalar `audit.json` ile birebir aynı.
+  - `audit_labels.jsonl` 140 kuralın hepsini kapsıyor. Her satırda `recorded`, "A = B ise ortak karar, ayrışırsa koda karşı olan karar" kuralına uyuyor ve `audit_filled.jsonl` içindeki `human` ile aynı (0 ihlal).
+  - A-kod 135/140, B-kod 136/140, A-B 139/140; günlükle aynı.
+  - 5029 ve 2078 çıkarılınca 131/136 = 0,963.
+- **Uyumun belirsizliği:** 135/140 için Wilson %95 alt sınırı 0,919. İstek düzeyinde küme bootstrap (10.000, tohum 0) %95 aralığı 0,930-0,993; örneklerin %18'inde uyum 0,95'in altında. Eşiğe pay 2 kural: 133/140 = 0,950 geçer, 132/140 = 0,943 KALDI.
+
+**Eleştirel bulgular:**
+
+1. **Model denetçiler insanın yerini tutuyor mu?** Kısmen.
+   - Yöntemin kendisi (`basari-olcutleri.md`, elle denetim 2. adım) "ayrışan ve denetçilerin emin olmadığı kurallara bir insan bakar" diyor. Bu adım yapılmadı; `audit.json` içindeki `labeler` alanı da "insan gözden geçirmesi bekliyor" diyor.
+   - Güveni düşük 12 kural var: 1128, 1203, 1220#2, 1367, 1466, 1601, 1644, 1893, 2078, 5029 (2 kural), 5037. 2078 ve 5029 artık birincil kümede değil.
+   - Sonucu tam olarak bu bekleyen bakış belirliyor. Koda uyan, güveni düşük 7 kuraldan 3'ü insan bakışında "uymadı" olursa uyum 132/140 = 0,943 olur ve eşik kalır.
+   - Kalan risk, iki denetçinin birlikte yanılması. İki model de aynı üreticinin (`claude-*`); A-B uyumu 139/140, yani bağımsız değil, büyük olasılıkla ilişkili hatalar söz konusu. B (`claude-opus-5-5`) büyük olasılıkla kontrol kodunu yazan oturumla aynı model, yani kodun kurallarını yorumlarken benzer varsayımlar taşıyabilir.
+   - Türkçeye özgü yargılar (İ/ı, kelime ve cümle sınırları) için insan kararı yok. B'nin gerekçeleri İngilizce.
+   - Ölçütün amacı "kod insanla aynı kararı veriyor mu"; şu an ölçülen "kod iki Claude modeliyle aynı kararı veriyor mu".
+2. **Kodla ayrışan 5 kural kod düzeltmesi gerektiriyor mu?** Test kodunda hayır.
+   - Üç kontrol de özgün IFEval mantığını birebir izliyor: `EndChecker` sondaki tırnağı siliyor, `Quotation` yalnızca ilk ve son karaktere bakıyor, `Postscript` işareti metnin herhangi bir satırında arıyor (`constraints.py` 220-235 ve 340-358. satırlar).
+   - Değiştirmek IFEval ile karşılaştırılabilirliği bozar ve A0'ı yeniden puanlatır.
+   - Ama ayrışmaların beşi de aynı yönde (kod "uydu", denetçi "uymadı"). Yani kod sistematik olarak gevşek ve A0 skoru bu kadarıyla şişkin: 5 kuraldan 4'ünün isteği (1128, 1893, 1220#2, 1367) istek düzeyinde "uydu" sayılıyor.
+   - 1367'de sorun kodda değil veride: istek "sondan bir önceki satır" diyor, kuralın argümanında konum yok.
+   - Asıl risk eğitimde. "Tırnaklı başlık + tırnaksız giriş + tırnaklı gövde" ve "ifadeyi tırnak içinde tekrar etme" kalıpları ödülde sömürülebilir. Bunlar eğitim ödülü korumalarına eklenmeli; şu an listede yoklar.
+   - Aşama 6 denetimi bu sömürüyü yakalayabilir, ama yalnızca denetçi katı yorumu kullanırsa.
+3. **Taban görüldükten sonra iki isteği çıkarmak kabul edilebilir mi?** İlke olarak evet; uygulamada eksik.
+   - Çıkarma, eğitilmiş sonuçlar görülmeden ve iki tarafa da eşit (eşleşik karşılaştırmada aynı istekler) yapıldı. A0'da etkisi +0,3 puan.
+   - Ama yalnızca denetimin rastgele seçtiği 100 istekte aranarak bulundu ve yazılı bir çıkarma kuralı yok. Aynı kusur oranı kalan 245 istekte de sürerse birkaç kusur daha beklenir.
+   - Sayısal argümanlar için kaba bir tarama yaptım: argümandaki sayı istekte geçiyor mu, ilişki yönü tutuyor mu, büyük/küçük harf. 42 aday çıktı; elle bakınca çoğu "en fazla 150 → less than 151" gibi doğru çeviriler. Gerçek kusur adayları:
+     - **1174:** istek "o harfi en az 6 kere", kural `less than 6`. Ters yön, 5029 gibi çelişki.
+     - **5053:** istek "en önemli 5 madde", kural `num_bullets: 8`. 2078 gibi çelişki.
+     - **5101:** istek "500 kelimeden kısa", kural `less than 100`.
+     - **5026:** istek "a harfi en az 40", kural `at least 50`.
+   - 5101 ve 5026'da kural istekten katı ama ikisi birlikte sağlanabilir. Dördü de denetim örneğinde yok.
+   - A0 bayrakları: 1174, 5053 ve 5101 başarısız, 5026 başarılı.
+   - Bu tarama sayısal olmayan kural türlerini (biçim, bölüm, JSON) kapsamıyor.
+4. **v1 kilidinden önce açık konular:** aşağıdaki listede.
+
+**Eşik sonuçları:**
+
+| Koşul ya da eşik | Durum | Sayılar |
+|---|---|---|
+| Aşama 1: taban skoru kayıtlı | SAĞLANDI | 345 istekte 160/345 = 0,464 (0,412-0,516); bağımsız hesapla aynı |
+| Aşama 1: CETVEL tanımı ve ölçümü | SAĞLANDI | ortalama 0,5888; tahminlerden yeniden hesapla aynı |
+| Aşama 1: elle denetim uyumu ≥ %95 (`human_audit`) | GEÇTİ (sayıca), insan adımı eksik | 135/140 = 0,964 (model denetçiler); Wilson alt sınırı 0,919; belgedeki yöntemin insan bakışı adımı yapılmadı |
+| Diğer eşikler | VERİ YOK | eğitilmiş koşu yok; bu aşamada beklenmiyor |
+
+**Uyarılar:**
+
+- Elle denetimin %95 sonucu iki modelden geliyor ve eşiğe payı 2 kural. Bekleyen insan bakışı sonucu değiştirebilir.
+- Birincil kümede en az 2 çelişkili istek (1174, 5053) ve 2 uyumsuz istek (5101, 5026) daha olabilir. Çıkarma kuralı yazılı değil.
+- Taban sayfası şu anki `exclude_keys` ile yeniden üretilemez. Bugünkü yapılandırmayla `sample(seed=0)` başka bir 100 istek seçiyor; eski sayfayla ortak istek 65. Aşama 6 denetiminin hangi istekleri kullanacağı yazılmalı.
+- CETVEL A0 Mac'te (MPS, bfloat16) ölçüldü, IFEval cevapları Kaggle'da (cuda, float32) üretildi. Eğitilmiş modellerin CETVEL'i nerede ölçülecekse A0 da orada olmalı. 44 eşit puanlı soru, cihaz ya da sayı türü değişince oynayabilir.
+
+**v1 kilidinden önce yapılması önerilenler:**
+
+1. Birincil kümedeki güveni düşük 9 kurala **bir insan baksın**: 1128, 1203, 1220#2, 1367, 1466, 1601, 1644, 1893, 5037. Kodla ayrışan 5 kural da bunların içinde. Sonuç `audit.json` dosyasına `--labeler` ile yeniden yazılsın. Yöntem belgedeki gibi tamamlanmış olur.
+2. Birincil 345 isteğin hepsi için **yazılı bir çıkarma kuralıyla** (örneğin "kural, istek metniyle çelişiyor ya da istekte olmayan bir sayı istiyor") sistematik bir veri taraması yapılsın. 1174, 5053, 5101 ve 5026 için tek seferde karar verilsin; `free_point_baselines` yeniden hesaplansın. Bu, kilitten sonra değiştirilemez.
+3. Eğitim ödülü korumalarına tırnak ve bitiş ifadesi açıkları eklensin: tırnak kuralında tek parça tırnak, bitiş kuralında ifadenin tırnaksız tekrarı.
+4. Aşama 6 elle denetiminin yöntemi sabitlensin: kim etiketliyor (insan mı, aynı iki model mi), hangi istekler (A0'daki 100 anahtar mı, yeni örnek mi), her eğitilmiş koşu için mi.
+5. Aşama 6 CETVEL ölçümünün ortamı seçilsin. Gerekirse A0 o ortamda yeniden ölçülsün.
+6. `dev` ve `heldout` setlerinin tanımı (hangi kural türleri dışarıda kalıyor, nasıl üretiliyor) kilitten önce mi yazılacak, yoksa Aşama 3'te kilitten sonra mı? Değişmez kural 1 ("testler değişmez") ile uyumu açıkça yazılsın.
+
+**Önerilen karar:** DUR (Aşama 1 içinde kal).
+- Taban skoru ve CETVEL doğru ve kayıtlı.
+- Elle denetim sayıca 0,964 ile eşiği geçiyor, ama çıkış koşulu "insan uyumu" diyor. Ölçütün kendi yöntemindeki insan bakışı adımı da yapılmadı.
+- Sonuç, eşiğe 2 kural payla, tam bu bekleyen bakışa bağlı.
+- Ayrıca birincil kümede kusurlu istek araması yarım kaldı ve kilitten sonra düzeltilemez.
+- 1. ve 2. maddeler bitince Aşama 2'ye geçilebilir. Kararı kullanıcı verir.
+
