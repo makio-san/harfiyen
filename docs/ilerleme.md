@@ -261,3 +261,14 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 - **Tutarsızlık notu:** 1893, 1128 ile aynı kalıpta (bitiş ifadesi tırnak içinde). İnsan 1128'e "uydu" dedi, üç denetçi 1893'e "uymadı". İnsan ölçüsü 1893'e de uygulansa uyum 137/140 olurdu; kayda çoğunluk kararı geçti.
 - **Açık kalan:** ikinci denetimin birinci maddesi (9 kurala insan bakışı) 8 kuralda karşılanmadı; kullanıcı kararı. En kötü durumda (8 kuralın hepsi koda karşı çıksa) uyum 132/140 = 0,943 olur ve eşiğin altına iner; üç denetçinin bu 8 kuraldaki kararları bunun olası olmadığını gösteriyor ama kanıtlamıyor.
 
+## 2026-12-08: Çıkarma kuralı, tam tarama, birincil küme 336 istek (ana oturum)
+
+- **Kural** (`docs/basari-olcutleri.md` "Ana ölçü"): kural istek metniyle uyuşmuyorsa ve isteğe harfiyen uyan cevap "uymadı" sayılabiliyorsa istek çıkar; daha gevşek kural ve yalnızca sınır değeri farkı kalır.
+- **Kullanıcı kararı:** 1174, 5053, 5101, 5026 çıkarıldı.
+- **Tam tarama:** kalan 341 istek üç model okuyucuya üç parça halinde verildi (her kural istek metniyle karşılaştırıldı; 113 + 114 + 114 istek). 17 bulgu geldi; her biri istek metni ve kontrol koduyla ana oturumda doğrulandı.
+  - **Çıkarılan 5:** 1879 (istek "60 cümleyi geçmeyecek", kural en az 60), 3691 (istek "virgül içermeli", kural virgül yok), 2180 (istek en az 5 bölüm, kural tam 5), 5057 (istek en az 4 adım, kural tam 4), 1287 (kural hepsi küçük harf, istekte yok).
+  - **Kalan 12:** 5018 (yalnızca sınır değeri: "100'ü geçmesin" ile "100'den az"); 2549, 1348, 1964, 5074, 5075 (kural daha gevşek); 5078 (tek kelimelik ülke adıyla sağlanıyor); 5055, 5056 (paragraf ayracı söylenmemiş ama olağan biçim); 1518, 1332, 1219 (kontrol kodu denendi: baştaki boşluk, 7 yıldız ve büyük harfli "NOT:" kabul ediliyor).
+- **Sayılar:** birincil 336 istek; A0 158/336 = **0.470** (bootstrap %95: 0.417-0.524); 350 istekte 0.457 (değişmedi). Sahte cevap tabanları 0.110 ve 0.280.
+- **Sınır:** tarama modellerle yapıldı, tek geçiş; gözden kaçan kusurlu istek kalmış olabilir. Çıkarılan 14 isteğin 12'sinde taban model "uymadı" idi.
+- **Denetim sayfası:** çıkarılan 14 istekten yalnızca 5029 ve 2078 sayfada; uyum kaydı değişmedi (136/140).
+
