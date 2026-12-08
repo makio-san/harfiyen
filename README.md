@@ -27,7 +27,7 @@ Türkçe talimat takibi için doğrulanabilir ödülle eğitim. Küçük bir dil
 | `src/harfiyen/diagnostics.py` | Bozulma belirtileri: tekrar döngüsü, dil kayması, kesilen cevap sayıları |
 | `scripts/fetch_cetvel.py`, `scripts/eval_cetvel.py` | Bilgi kaybı ölçümü: CETVEL'in üç çoktan seçmeli görevi (1.792 soru) |
 | `results/` | Koşu sonuçları ve son ölçüm testi erişim günlüğü |
-| `tests/` | 164 test |
+| `tests/` | 185 test |
 
 ## Kullanım
 
