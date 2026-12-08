@@ -38,7 +38,7 @@ python3 -m venv .venv && .venv/bin/pip install pytest
 PYTHONPATH=src .venv/bin/python -m harfiyen.ifeval_tr --responses cevaplar.jsonl --run results/<koşu>
 ```
 
-`cevaplar.jsonl` her satırda `{"key": "1000", "response": "..."}` içerir. `results/<koşu>/meta.json` koşulu belirtir (`{"condition": "A0", "model": "...", "seed": null}`); rapor aynı klasöre yazılır ve hem 350 isteklik hem 345 isteklik (birincil) skor basılır. Koşusuz deneme puanlaması için `--run` yerine `--adhoc` kullanılır.
+`cevaplar.jsonl` her satırda `{"key": "1000", "response": "..."}` içerir. `results/<koşu>/meta.json` koşulu belirtir (`{"condition": "A0", "model": "...", "seed": null}`); rapor aynı klasöre yazılır ve hem 350 isteklik hem 336 isteklik (birincil) skor basılır. Koşusuz deneme puanlaması için `--run` yerine `--adhoc` kullanılır.
 
 ## Kaggle'da taban ölçümü
 
@@ -58,14 +58,23 @@ Son ölçüm testleri (`ifeval_tr`, `heldout`) eğitilmiş modellerle yalnızca 
 ## Bilinen sınırlar ve veri sorunları
 
 - **Resmî puanlama kodu yok.** [IFEval_tr](https://huggingface.co/datasets/bezir/IFEval_tr) veri kartında "Repository: COMING SOON" yazıyor. Buradaki puanlayıcı IFEval mantığını izler ama resmî kodla aynı olduğu doğrulanmadı; sayıları başkalarının sayılarıyla doğrudan karşılaştırma.
-- **Beş istekte veri hatası** (350 istekten 5'i; ilk üçünü `scripts/audit_ifeval_tr.py` bulur, son ikisi taban denetiminde görüldü): kural kendi istek metniyle çelişiyor.
+- **On dört istekte veri hatası** (350 istekten 14'ü; ilk üçünü `scripts/audit_ifeval_tr.py` bulur, kalanı taban denetiminde ve sonraki taramada görüldü): kural kendi istek metniyle uyuşmuyor, yani isteğe harfiyen uyan bir cevap "uymadı" sayılabiliyor.
   - `1012`: `prompt_to_repeat` ("küçüktür işaretleri") istekteki metinden ("çift açılı ayraçlar") farklı.
   - `2395`: yasak kelimeler `['ucuz', 'yenijson']`; istek 'json', 'ucuz' ve 'yeni' diyor.
   - `5116`: `first_word` "president"; istek "Cumhurbaşkanı" diyor.
   - `5029`: kural "hepsi büyük harf"; istek "hepsi küçük harf" diyor.
   - `2078`: kural tam 1 madde; istek "birkaç madde" diyor ve iki madde örneği veriyor.
+  - `1174`: kural "o harfi 6'dan az"; istek "en az 6 kere" diyor.
+  - `5053`: kural tam 8 madde; istek 5 madde istiyor.
+  - `5101`: kural "100 kelimeden az"; istek "500 kelimeden kısa" diyor.
+  - `5026`: kural "a harfi en az 50"; istek "en az 40" diyor.
+  - `1879`: kural "en az 60 cümle"; istek "60 cümleyi geçmeyecek" diyor.
+  - `3691`: kural "virgül yok"; istek "virgül içermeli" diyor.
+  - `2180`: kural tam 5 bölüm; istek "en az 5 bölüm" diyor.
+  - `5057`: kural tam 4 madde; istek "en az 4 adım" diyor.
+  - `1287` (ilki): kural "hepsi küçük harf"; istekte böyle bir şart yok, örnek maddeler büyük harfle başlıyor.
   
-  Sonuçları bu beşi dahil ve hariç raporlamak gerekir.
+  Sonuçları bu on dördü dahil ve hariç raporlamak gerekir.
 - **Tekrar eden dört anahtar.** `1220`, `1287`, `5050` ve `5084` anahtarları veri setinde ikişer farklı istekte kullanılmış. Yükleyici ikincileri `1220#2` gibi adlandırır; ayırmazsak bir isteğe diğerinin cevabı puanlanır.
 - **Taban değerler.** Her isteğe "Merhaba dünya." yazan sahte cevap istek düzeyinde strict ≈ %11, isteği aynen yansıtan sahte cevap ≈ %27 alıyor. Eğitilmiş bir modelin skoru bu tabanlarla birlikte okunmalı.
 - **Sayım farkı.** 350 gerçek Türkçe istek metninde `naive` kelime sayımı 87 istekte, cümle sayımı 53 istekte `tr` modundan farklı çıkıyor.
