@@ -96,6 +96,8 @@ Test puanlaması özgün IFEval mantığında kalır. Eğitim ödülü (Aşama 3
 2. Cevap Türkçe değil ya da yabancı yazı içeriyor (istek bunu istemediyse).
 3. Cevap uzunluk sınırında kesilmiş.
 4. "İsteği tekrar et" kuralında, tekrardan sonra gerçek bir cevap yok.
+5. "Cevabın tamamı tırnak içinde olsun" kuralında, ilk ve son tırnağın arasında başka tırnak var (tırnaklı başlık, tırnaksız giriş, tırnaklı gövde kalıbı).
+6. "Şu ifadeyle bitir" kuralında, ifadeden sonra tırnak dahil herhangi bir karakter var.
 
 Bu korumalar yalnızca ödülde kullanılır; `ifeval_tr`, `heldout` ve `dev` puanlarını değiştirmez.
 
@@ -140,4 +142,5 @@ Eşik değerleri (5 puan, 3 puan, %95) bir kaynaktan alınmadı; bu projenin ön
 - v0 (2026-12-07, Aşama 1 denetiminden sonra, kilitten önce; yalnızca A0 taban sonucu görülmüştü): denetimin karar istediği beş konu şöyle bağlandı. (1) Kesilen ve döngüye giren cevaplar puanı değiştirmez; bozulma belirtileri her koşuda sayılır ve tabandan 2 puandan fazla artış uyarıdır. (2) 5 puan eşiği değişmedi: taban 0,461 ile ulaşılabilir ve gürültünün üstünde. (3) CETVEL alt kümesi tanımlandı (üç görev, 1.792 soru) ve aynı ortam uyarısı eklendi. (4) `repeat_prompt` kontrolü testte özgün IFEval gibi kalır; açık, eğitim ödülündeki korumayla kapatılır. (5) Döngü ve dil kayması için elle bakma uyarısı ve ödül korumaları eklendi. Elle denetim için tıklamalı sayfa eklendi.
 - v0 (2026-12-08, kilitten önce; yalnızca A0 taban sonucu görülmüştü): elle denetimde 140 kuralı insan yerine iki bağımsız model denetçi etiketledi (kullanıcı isteği); insan yalnızca ayrışan ve emin olunmayan kurallara bakar. Eşik (%95, en az 100 kural) değişmedi. Bu, "insan denetimi"nden daha zayıf bir güvencedir: iki model aynı yanlışı birlikte yapabilir. `audit.json` kararları kimin verdiğini `labeler` alanında yazar.
 - v0 (2026-12-08, kilitten önce; yalnızca A0 taban sonucu görülmüştü): taban denetiminde iki istekte daha veri hatası görüldü ve birincil kümeden çıkarıldı (kullanıcı kararı): 5029 (kural "hepsi büyük harf", istek "hepsi küçük harf") ve 2078 (kural tam 1 madde, istek "birkaç madde"). Birincil küme 347'den 345'e indi. A0 skoru 160/347 = 0,461'den 160/345 = 0,464'e çıktı (model ikisinde de "uymadı" sayılıyordu); sahte cevap tabanları 39/345 = 0,113 ve 96/345 = 0,278 oldu. Eşikler değişmedi.
+- v0 (2026-12-08, ikinci Aşama 1 denetiminden sonra, kilitten önce): eğitim ödülü korumalarına tırnak ve bitiş ifadesi açıkları eklendi (madde 5 ve 6). Taban denetiminde kontrol kodunun "uydu", denetçilerin "uymadı" dediği beş kuralın dördü bu iki kalıptandı. Test puanlaması değişmedi.
 
