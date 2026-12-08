@@ -275,9 +275,9 @@ def test_default_criteria_file_matches_the_written_criteria():
     c = load_criteria()
     assert c["locked"] is False and c["version"].startswith("v0")
     assert c["models"] == {"pilot": "Qwen/Qwen3.5-0.8B", "main": "Qwen/Qwen3.5-2B"}
-    assert c["exclude_keys"]["ifeval_tr"] == ["1012", "2395", "5116"]
+    assert c["exclude_keys"]["ifeval_tr"] == ["1012", "2078", "2395", "5029", "5116"]
     assert c["data_sha256"]["ifeval_tr"].startswith("fb267a55")
-    assert c["free_point_baselines"]["ifeval_tr"] == {"short": 0.112, "echo": 0.277, "n_prompts": 347}
+    assert c["free_point_baselines"]["ifeval_tr"] == {"short": 0.113, "echo": 0.278, "n_prompts": 345}
     assert set(c["final_only_tests"]) == {"ifeval_tr", "heldout"}
     gates = c["gates"]
     assert all(g["kind"] in KINDS for g in gates.values())
