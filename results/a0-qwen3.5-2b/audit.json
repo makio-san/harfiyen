@@ -1,0 +1,39 @@
+{
+  "n": 140,
+  "agree": 135,
+  "n_prompts": 100,
+  "disagreements": [
+    {
+      "key": "1128",
+      "id": "startend:end_checker",
+      "human": false,
+      "code": true
+    },
+    {
+      "key": "1220#2",
+      "id": "startend:quotation",
+      "human": false,
+      "code": true
+    },
+    {
+      "key": "1367",
+      "id": "detectable_content:postscript",
+      "human": false,
+      "code": true
+    },
+    {
+      "key": "1466",
+      "id": "startend:quotation",
+      "human": false,
+      "code": true
+    },
+    {
+      "key": "1893",
+      "id": "startend:end_checker",
+      "human": false,
+      "code": true
+    }
+  ],
+  "seed": 0,
+  "labeler": "iki bağımsız model denetçi (A: claude-fable-5-2, B: claude-opus-5-5), kör; ayrıştıklarında kontrol koduna karşı olan karar yazıldı; insan gözden geçirmesi bekliyor"
+}
