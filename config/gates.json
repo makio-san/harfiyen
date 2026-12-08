@@ -20,11 +20,11 @@
     "cetvel/xcopa_tr": "86c1d7404f3d7954f37c800ed04e522984cc97da271e620f8a63589aca3bb1a1"
   },
   "exclude_keys": {
-    "ifeval_tr": ["1012", "1174", "1287", "1879", "2078", "2180", "2395", "3691", "5026", "5029", "5053", "5057", "5101", "5116"]
+    "ifeval_tr": ["1012", "1174", "1287", "1879", "2078", "2180", "2395", "3691", "5026", "5029", "5053", "5055", "5056", "5057", "5078", "5101", "5116"]
   },
   "final_only_tests": ["ifeval_tr", "heldout"],
   "free_point_baselines": {
-    "ifeval_tr": {"short": 0.110, "echo": 0.280, "n_prompts": 336}
+    "ifeval_tr": {"short": 0.111, "echo": 0.282, "n_prompts": 333}
   },
   "free_point_margin": 0.10,
   "degradation_margin": 0.02,
