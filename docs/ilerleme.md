@@ -272,3 +272,104 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 - **Sınır:** tarama modellerle yapıldı, tek geçiş; gözden kaçan kusurlu istek kalmış olabilir. Çıkarılan 14 isteğin 12'sinde taban model "uymadı" idi.
 - **Denetim sayfası:** çıkarılan 14 istekten yalnızca 5029 ve 2078 sayfada; uyum kaydı değişmedi (136/140).
 
+## 2026-12-08: Aşama 1 üçüncü denetimi (çıkarma kuralı, 336 istek, model denetçili elle denetim)
+
+**Aşama:** 1 (taban ölçümü). Ölçütler `v0-taslak`, kilit yok. Dal `feat/stage1-baseline`, HEAD `10c34c9`, çalışma ağacı temiz. Koşu: `results/a0-qwen3.5-2b/`.
+
+**Ne ölçüldü** (satır içi Python, `PYTHONDONTWRITEBYTECODE=1`, dosya yazmadan; puanlayıcı komutu çalıştırılmadı, erişim günlüğüne kayıt eklenmedi):
+
+- Testler: `.venv/bin/python -m pytest -q -p no:cacheprovider` → `183 passed`.
+- Durum: `gates status` → `v0-taslak | kilit: HAYIR`; tek koşu `a0-qwen3.5-2b`; erişim günlüğünde 2 puanlama kaydı (ikisi A0, `final: false`). Yeni bakış yok.
+- Veri ve cevap özeti (`shasum -a 256`): `fb267a55...` ve `e13ad52f...`, kayıtlarla aynı.
+- **Birincil skor:** her kural `check` ile ayrı ayrı denetlendi, sonra `all()` alındı. Bayraklar `ifeval_tr.report.json` ile 350/350 aynı. `exclude_keys` 14 isteğin 14'ü de veride var. `1287` yalnızca ilk isteği (piramitler, küçük harf kuralı) çıkarıyor, `1287#2` (JSON) kalıyor; bu doğru. **158/336 = 0,4702**, `bootstrap_ci` (10.000, tohum 0) **%95: 0,417-0,524**. 350 istekte 160/350 = 0,4571 (0,403-0,509). Çıkarılan 14 istekte A0 2 kez geçiyor (5026, 5057), 12 kez geçmiyor.
+- **Sahte cevap tabanları** (`outputs/dummy_short.jsonl`, `outputs/dummy_echo.jsonl`, `score` ile): 336 istekte kısa 37/336 = **0,110** (0,077-0,143), echo 94/336 = **0,280** (0,232-0,327). `free_point_baselines` ile aynı. Çıkarılan isteklerden ikisi (3691, 5101) iki sahte cevapla da geçiyordu. A0, echo tabanının 19,0 puan üstünde.
+- **Elle denetim dosyaları:**
+  - `sample(seed=0, exclude={1012, 2395, 5116})` `audit_sheet.jsonl` dosyasını birebir yeniden üretiyor.
+  - `check_same_sheet` geçti. `tally(audit_filled)` 136/140 veriyor; ayrışmalar `audit.json` ile birebir aynı (1220#2, 1367, 1466, 1893; dördünde de kod "uydu" diyor).
+  - `audit_labels.jsonl` 140 satır: 131'inde yalnızca A ve B var, 8'inde üçüncü denetçi (`c`) var, 1'inde insan (`human`, 1128) var. `recorded` alanı 140 satırın hepsinde `audit_filled` içindeki kararla aynı.
+  - A ile kod 135/140, B ile kod 136/140, A ile B 139/140 uyuşuyor.
+  - Çıkarılan 2 istek (5029, 2078) sayılmazsa uyum 132/136 = 0,971.
+  - Wilson %95 alt sınırı: 136/140 için 0,929. Eşiğe pay 3 kural (133/140 geçer, 132/140 KALDI).
+  - Üçüncü denetçinin 2'ye 1 bölündüğü kurallardan 1601'de çoğunluk "uydu" dedi. Azınlıktaki üçüncü denetçinin gerekçesi ("tek vurgu, isteğe ait yer tutucunun tekrarı") ciddiye alınacak bir gerekçe.
+
+**(a) Çıkarma kuralının uygulanışı:**
+
+- **Çıkarılan 10 istek** (1174, 5053, 5101, 5026, 1879, 3691, 2180, 5057, 1287 ve önceki 5029, 2078) yazılı kurala uyuyor. Her birinde isteğe harfiyen uyan bir cevap "uymadı" sayılabiliyor; istek metinlerine tek tek bakıldı.
+- **Bırakılan 9 bulgu kurala uyuyor:**
+  - 5018 sınır değeri istisnası.
+  - 2549, 1348, 1964, 5074, 5075'te kural istekten gevşek. Örneğin 2549'da istek "şehir" diyor, kural "inanç" diyor, ama üçüncü paragrafın "inanç" ile başlaması zaten isteniyor.
+  - 1518, 1332, 1219'u kodla denedim: baştaki boşluk, tüm isteğin tekrarı, 7 yıldız ve "NOT:" kabul ediliyor.
+- **5078 kurala aykırı bırakılmış.** Kural `capital_word_frequency` için hem "en az 3" hem "4'ten az" diyor, yani cevaptaki büyük harfli kelime sayısı tam 3 olmalı. İstek yalnızca "ülkenin adını 3 kere büyük harfle yaz" diyor. Kodla denendi:
+  - Türkiye seçilip tabloda "ABD" yazılırsa cevap "uymadı" sayılıyor.
+  - ABD, "AMERİKA BİRLEŞİK DEVLETLERİ" diye seçilirse yine "uymadı" sayılıyor.
+  - İkisi de isteğe harfiyen uyuyor.
+  - Bırakma gerekçesi "tek kelimelik ülke adıyla sağlanıyor". Bu, "birlikte sağlanabilir" demek. Aynı gerekçe 5101 ve 5026'da çıkarmayı engellemedi. Yazılı kurala göre 5078 çıkarılmalı.
+- **5055 ve 5056 yazılı kuralın kapsamadığı bir yorumla bırakılmış.** İki istek paragraf ayracını söylemiyor; kod ise `\n\n` istiyor.
+  - Tek satır sonuyla ayrılmış ya da başlıklı, harfiyen uyan bir cevap kodla "uymadı" sayılıyor (denendi).
+  - Paragraf kuralı olan 27 birincil istekten 25'i ayracı açıkça yazıyor; bu ikisi yazmıyor. Yani şart çeviride düşmüş görünüyor, bu da kuraldaki "şartı uyuşmuyorsa" durumu.
+  - "Olağan biçim" gerekçesi savunulabilir, ama kuralda yazmıyor.
+  - Ya bu iki istek çıkarılmalı ya da kurala "biçim gelenekleri (paragraf = boş satır) uyuşmazlık sayılmaz" cümlesi eklenmeli. Böyle bir cümle Aşama 6'da elle denetimi de etkiler.
+- **Etkisi küçük** (yalnızca bilgi için hesaplandı):
+  - 5078 de çıkarılırsa: 158/335 = 0,4716.
+  - Üçü de çıkarılırsa: 157/333 = 0,4715 (0,417-0,526).
+  - Sahte cevap tabanları 0,111 ve 0,282 olur.
+- **Yanlılık riski düşük.** Gerekçeleri:
+  - Çıkarma ölçütü istek ile kural metnine bakıyor, cevaba bakmıyor.
+  - A0'ın geçme oranı çıkarılan 14 istekte 2/14, bırakılan 12 bulguda 2/12. Kararların sonuca göre verildiğine işaret yok.
+  - Düşük geçme oranı zaten bekleniyor: çelişkili kurala harfiyen uyan cevap geçemez.
+  - Kazanç eşiği aynı isteklerde eşli farka bakıyor ve hiçbir eğitilmiş sonuç görülmedi.
+  - Etkilenen yalnızca A0'ın düzeyi (+1,3 puan) ve sahte cevap payı uyarısı. Bu ikisi aynı 336 istekle tutarlı hesaplanmış.
+- **Kalan risk:** kararlar A0 bayrakları görülerek ve tek geçişte verildi. Kuralın tutarsız uygulandığı yer (5078) tam olarak böyle bir riskin kapısı. Bu yüzden liste kilitten önce kurala harfiyen göre kapatılmalı.
+
+**(b) Elle denetim ve çıkış koşulu:**
+
+- 140 kuralın kararını şunlar verdi:
+  - 131 kural: iki Claude modeli birlikte.
+  - 8 kural: üç Claude modelinin çoğunluğu.
+  - 1 kural: insan.
+- Çıkış koşulu "kontrol kodu ile **insan** uyumu ≥ %95" diyor. Bu hâliyle "koşul sağlandı" demek dürüst olmaz; ölçülen şey kodun Claude modelleriyle uyumu.
+- Sayı eşiği geçiyor (0,971, alt sınır 0,929). Ama denetçiler aynı aileden ve birbiriyle ilişkili (A ile B 139/140 uyuşuyor).
+- Tek insan kararı (1128, tırnak içinde biten ifadeye "uydu") modellerin katı yorumunun tersine gitti. Yani insan ile modeller yorumda ayrışabiliyor ve bu yalnızca 1 kuralda ölçüldü.
+- Kullanıcı insan bakışını yapmamayı seçti. Geriye kalan seçenekler:
+  1. **Koşul metnini değiştirmek** (kilitten önce, "Değişiklikler" bölümüne gerekçesiyle): "kontrol kodu ile kör model denetçilerin uyumu ≥ %95; insan bakışı yalnızca 1 kuralda". `human_audit` eşiğinin "Soru" sütunu da buna göre yazılmalı. Böylece sonuç dürüst kalır ve Aşama 6 da aynı ölçüyle yapılır.
+  2. **Daha küçük bir insan bakışı:** yalnızca kodla ayrışan 4 kural (1220#2, 1367, 1466, 1893) ve 2'ye 1 bölünen 1601. Toplam 5 kural, birkaç dakikalık iş.
+  3. **Başka aileden bir model denetçi** (Claude dışı). Bağımsızlığı artırır, ama API ya da model gerekir; indirme ve kurulum kullanıcının işi.
+  4. Metni olduğu gibi bırakıp GEÇTİ yazmak: önermiyorum.
+- 1. seçenek tek başına yeterli. 2. seçenek onu güçlendirir ama zorunlu değil.
+- 1128 ile 1893'e verilen kararlar farklı ve hangi yorumun doğru olduğu yazılı değil. Bu yüzden 1. seçenek seçilse bile Aşama 6 için tırnaklı bitiş, tırnaklı cevap ve kalın vurgu yorumları yazılmalı.
+
+**Eşik sonuçları:**
+
+| Koşul ya da eşik | Durum | Sayılar |
+|---|---|---|
+| Aşama 1: taban skoru kayıtlı | SAĞLANDI, liste açık | 158/336 = 0,470 (0,417-0,524); bağımsız hesapla aynı. 5078 kurala aykırı bırakılmış, 5055/5056 yazılı kuralın kapsamadığı bir yorumla bırakılmış |
+| Aşama 1: CETVEL | SAĞLANDI (önceki denetim) | 0,5888; bu denetimde değişen bir şey yok |
+| Aşama 1: elle denetim ≥ %95 (`human_audit`) | Sayıca GEÇTİ; "insan uyumu" koşulu SAĞLANMADI | 136/140 = 0,971 (Wilson alt sınırı 0,929); 139 kural modellerden, 1 kural insandan |
+| Diğer eşikler | VERİ YOK | eğitilmiş koşu yok |
+
+**v1 kilidinden önce kapanması gerekenler:**
+
+1. 5078 çıkarılsın mı? 5055/5056 çıkarılsın mı, yoksa kurala "biçim gelenekleri" cümlesi mi eklensin? Kullanıcı karar verir. Ana oturumun işi: `exclude_keys`, README, `free_point_baselines`, testler ve "Değişiklikler" kaydı.
+2. Aşama 1 çıkış koşulunun ve `human_audit` sorusunun metni (yukarıdaki 1. seçenek) ya da küçük insan bakışı (2. seçenek). Kullanıcı karar verir, belgeyi ana oturum yazar.
+3. Aşama 6 elle denetim yöntemi: kim etiketliyor; hangi istekler (A0'daki 100 anahtarın çıkarılmamış 98'i mi, yeni örnek mi); her eğitilmiş koşu için mi; belirsiz kural türleri için yazılı yorum kılavuzu. Bu bir eşiğin parçası. Kullanıcı karar verir, ana oturum yazar.
+4. `heldout` için ön kayıt: hangi kural türleri dışarıda kalacak, seçme ilkesi, en az 500 istek, ilk eğitimden önce SHA ile dondurulacağı. Verinin kendisi Aşama 3'te üretilebilir, ama tanımı kilitte olmalı; yoksa değişmez kural 1 ile çelişir. Kararı kullanıcı verir, metni ana oturum yazar.
+
+**Aşama 3'e bırakılabilecekler:**
+
+- Eğitim ödülü korumalarının kodu (6 madde).
+- `dev` setinin üretimi (eşik değil, yalnızca bulgu).
+- IFEval-TR ile örtüşme denetimi.
+- CETVEL ölçüm ortamının seçimi. A0, ilk eğitimden önce seçilen ortamda yeniden ölçülebilir ve bu bir yanlılık yaratmaz. Yine de kilide tek bir cümle eklenmeli: "eğitilmiş modellerin ortamında A0 yeniden ölçülür, iki ölçüm de raporlanır".
+
+**Uyarılar:**
+
+- Çıkarma taraması modellerle ve tek geçişte yapıldı; gözden kaçan kusurlu istek kalmış olabilir.
+- İnsan (1128) ile kör denetçiler, tırnak içinde biten ifadede ters yorum yaptı. Eğitim ödülü koruması 6 ise insanın "uydu" dediği bu kalıbı cezalandırıyor. Bu tutarlı bir seçim (ödül testten katı), ama kayda yazılmalı.
+
+**Önerilen karar:** DUR (Aşama 1 içinde kal), kısa yoldan.
+- Taban skoru, sahte cevap tabanları ve denetim dosyaları doğru ve birbiriyle tutarlı.
+- Kapanması gereken iki şey kaldı: çıkarma listesinin yazılı kurala göre tamamlanması (5078, 5055/5056) ve elle denetim koşulunun metni.
+- İkisi de kullanıcının birer kararı. Kararlar verilip belgeye yazılınca Aşama 2'ye geçilebilir.
+- Kilitten önceki 3. ve 4. maddeler doğal olarak Aşama 2'nin işi.
+- Kararı kullanıcı verir.
+
