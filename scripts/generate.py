@@ -145,6 +145,7 @@ def main() -> int:
             "max_new_tokens": args.max_new_tokens,
             "device": device,
             "dtype": str(dtype),
+            "batch_size": args.batch_size,
             "torch": torch.__version__,
             "transformers": transformers.__version__,
             "n_responses": len(load_done(out_path)),
