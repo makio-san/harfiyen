@@ -55,7 +55,7 @@ Son ölçüm testleri (`ifeval_tr`, `heldout`) için kod şunları zorlar:
 
 **Elle denetim yöntemi:**
 
-1. Birincil 347 istekten tohum 0 ile rastgele 100 istek seçilir.
+1. Birincil isteklerden tohum 0 ile rastgele 100 istek seçilir. (A0 sayfası, 5029 ve 2078 çıkarılmadan önce 347 istekten seçildi ve bu ikisini içeriyor; sayfa değiştirilmedi.)
 2. Bu isteklerdeki her kural için iki bağımsız model denetçi (farklı iki model) "uydu" ya da "uymadı" der. Denetçiler kontrol kodunu, kodun kararını ve birbirlerinin kararını görmez; sayılabilen her şeyi (kelime, cümle, harf) kendi yazdıkları küçük betiklerle sayar. İki denetçi ayrışırsa kontrol koduna karşı olan karar yazılır (uyumu düşüren yön). Ayrışan ve denetçilerin emin olmadığı kurallara bir insan bakar; insan kararı model kararının yerine geçer. Her denetçinin kararı ve gerekçesi `audit_labels.jsonl` dosyasında durur.
 3. Uyum = kontrol koduyla aynı karar verilen kural sayısı / toplam kural sayısı. Toplam en az 100 kural olmalı.
 4. Sonuç `results/<koşu>/audit.json` dosyasına yazılır: `{"n": <kural sayısı>, "agree": <aynı karar>, "n_prompts": 100, "seed": 0}`.
@@ -65,7 +65,7 @@ Son ölçüm testleri (`ifeval_tr`, `heldout`) için kod şunları zorlar:
 
 **İstek düzeyi strict doğruluk:** bir istekteki *tüm* kurallara uyan cevapların oranı. Cevaplar rastgelesiz (açgözlü) üretilir; tekrar döngülerini önlemek için `repetition_penalty` 1.1, düşünme modu kapalı, en çok 1.024 yeni token. Bu ayar tüm koşullarda aynıdır.
 
-- **Birincil:** IFEval-TR'nin 347 isteği; veri hatası olan 1012, 2395 ve 5116 hariç.
+- **Birincil:** IFEval-TR'nin 345 isteği; veri hatası olan 1012, 2078, 2395, 5029 ve 5116 hariç.
 - **İkincil:** 350 isteğin tamamı. Puanlayıcı ikisini birlikte basar.
 - **Karşılaştırma:** aynı isteklerde eşleşik bootstrap (10.000 yeniden örnekleme, %95 aralık, tohum 0). Birden çok tekrarı olan koşullarda istek başına tekrarların ortalaması alınır.
 
@@ -82,7 +82,7 @@ Son ölçüm testleri (`ifeval_tr`, `heldout`) için kod şunları zorlar:
 
 Ek uyarılar (eşik değil, elle bakma nedeni):
 
-- Eğitilmiş modelin skoru, isteği yansıtan sahte cevabın skoruna (347 istekte %27,7) 10 puandan yakınsa.
+- Eğitilmiş modelin skoru, isteği yansıtan sahte cevabın skoruna (345 istekte %27,8) 10 puandan yakınsa.
 - Elle denetimde cevaplar Türkçe değilse, konu dışıysa ya da tabana göre daha çok tekrar içeriyorsa.
 - Bozulma belirtilerinden biri eğitilmiş modelde tabandan 2 puandan fazla yüksekse. Belirtiler her koşuda sayılır (`python -m harfiyen.diagnostics`, çıktı `<test>.diagnostics.json`): tekrar döngüsü (4'lü kelime gruplarının yarısından fazlası tekrar), yabancı yazı (Çince, Kiril gibi), Türkçe olmayan cevap (uzun ama Türkçeye özgü harf yok), uzunluk sınırında kesilen cevap. Bozulma ölçümü eksikse de uyarı verilir.
 
@@ -139,3 +139,5 @@ Eşik değerleri (5 puan, 3 puan, %95) bir kaynaktan alınmadı; bu projenin ön
 - v0 (2026-11-29): ilk taslak. Aynı gün, kilitten önce ve hiçbir model sonucu görülmeden, ilk denetimin uyarıları üzerine şunlar eklendi: modeller, veri özeti denetimi, puanlamanın da kilide bağlanması, 347 isteğe göre sahte cevap tabanları (%11,2 ve %27,7), elle denetim yöntemi, YETERSİZ ÖRNEK durumu, CETVEL notu ve kural 6. Aşama 1'deki hız denemesinde rastgelesiz üretimde 5 cevabın 4'ü tekrar döngüsüne girip kesildiği için üretim ayarına `repetition_penalty` 1.1 eklendi (kullanıcı kararı, 2026-12-07). Taban cevapları doğrulanırken veri setinde dört anahtarın (1220, 1287, 5050, 5084) ikişer farklı istekte kullanıldığı görüldü; yükleyici bunları sırayla ayıracak şekilde düzeltildi (2026-12-07). Düzeltme tek bir isteğin sonucunu değiştirdi; sahte cevap tabanları değişmedi.
 - v0 (2026-12-07, Aşama 1 denetiminden sonra, kilitten önce; yalnızca A0 taban sonucu görülmüştü): denetimin karar istediği beş konu şöyle bağlandı. (1) Kesilen ve döngüye giren cevaplar puanı değiştirmez; bozulma belirtileri her koşuda sayılır ve tabandan 2 puandan fazla artış uyarıdır. (2) 5 puan eşiği değişmedi: taban 0,461 ile ulaşılabilir ve gürültünün üstünde. (3) CETVEL alt kümesi tanımlandı (üç görev, 1.792 soru) ve aynı ortam uyarısı eklendi. (4) `repeat_prompt` kontrolü testte özgün IFEval gibi kalır; açık, eğitim ödülündeki korumayla kapatılır. (5) Döngü ve dil kayması için elle bakma uyarısı ve ödül korumaları eklendi. Elle denetim için tıklamalı sayfa eklendi.
 - v0 (2026-12-08, kilitten önce; yalnızca A0 taban sonucu görülmüştü): elle denetimde 140 kuralı insan yerine iki bağımsız model denetçi etiketledi (kullanıcı isteği); insan yalnızca ayrışan ve emin olunmayan kurallara bakar. Eşik (%95, en az 100 kural) değişmedi. Bu, "insan denetimi"nden daha zayıf bir güvencedir: iki model aynı yanlışı birlikte yapabilir. `audit.json` kararları kimin verdiğini `labeler` alanında yazar.
+- v0 (2026-12-08, kilitten önce; yalnızca A0 taban sonucu görülmüştü): taban denetiminde iki istekte daha veri hatası görüldü ve birincil kümeden çıkarıldı (kullanıcı kararı): 5029 (kural "hepsi büyük harf", istek "hepsi küçük harf") ve 2078 (kural tam 1 madde, istek "birkaç madde"). Birincil küme 347'den 345'e indi. A0 skoru 160/347 = 0,461'den 160/345 = 0,464'e çıktı (model ikisinde de "uymadı" sayılıyordu); sahte cevap tabanları 39/345 = 0,113 ve 96/345 = 0,278 oldu. Eşikler değişmedi.
+

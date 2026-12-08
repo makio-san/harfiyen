@@ -165,3 +165,10 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 - **Veri kusuru adayları** (denetçiler fark etti; karar bekliyor): 5029'da istek "hepsi küçük harf" diyor, kural `change_case:turkish_capital` (hepsi büyük harf); 2078'de istek "birkaç madde" diyor, kural tam 1 madde istiyor. İkisi de birincil 347 isteğin içinde; ikisinde de model "uymadı" sayıldı.
 - **Emin olunmayan ama üçünün de aynı dediği 5 kural:** 1203, 1601, 1644, 5037 (çift yıldızlı kalın yazı vurgu sayılır mı), 5029 not kuralı.
 
+## 2026-12-08: İki kusurlu istek birincil kümeden çıkarıldı (ana oturum)
+
+- **Karar** (kullanıcı): 5029 ve 2078 `exclude_keys` listesine eklendi. Birincil küme 345 istek.
+- **A0 birincil skoru:** 160/345 = **0.464** (bootstrap %95: 0.412-0.516); önce 160/347 = 0.461. 350 isteklik skor aynı (0.457).
+- **Sahte cevap tabanları:** 0.113 ve 0.278 (sayılar aynı: 39 ve 96; payda 345).
+- **Denetim sayfası:** 347 istekten seçilmişti, bu iki isteği (4 kural) içeriyor; dördünde de kod ve denetçiler aynı kararı verdi. Kayıtlı uyum 135/140 = 0,964; bu dördü sayılmazsa 131/136 = 0,963.
+
