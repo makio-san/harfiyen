@@ -2,6 +2,7 @@
   "version": "v0-taslak",
   "locked": false,
   "locked_at": null,
+  "locked_commit": null,
   "note": "Taslak. Taban ölçümünden (Aşama 1) sonra, ilk eğitimden önce v1 olarak kilitlenir; kilitten sonra eşikler değişmez. Sayılar docs/basari-olcutleri.md ile aynı olmalı.",
   "models": {
     "pilot": "Qwen/Qwen3.5-0.8B",
@@ -31,8 +32,14 @@
       "length_constraints:number_paragraphs",
       "startend:end_checker"
     ],
-    "min_prompts": 500
+    "min_prompts": 500,
+    "n_prompts": 600,
+    "rules_per_prompt": [1, 2],
+    "generator_seed": 0
   },
+  "generation_env": {"device": "cuda", "dtype": "torch.float32", "batch_size": 8},
+  "primary_claim": {"condition": "B2", "gates": ["ifeval_tr_gain", "heldout_gain"]},
+  "seeds_per_condition": {"A1": 3, "B2": 3, "B1": 1, "B3": 1, "C1": 1},
   "final_only_tests": ["ifeval_tr", "heldout"],
   "free_point_baselines": {
     "ifeval_tr": {"short": 0.111, "echo": 0.282, "n_prompts": 333}
