@@ -67,6 +67,11 @@ def test_cli_sample_then_tally(tmp_path, capsys):
     assert main(["tally"] + args) == 0
     audit = json.loads((run / "audit.json").read_text(encoding="utf-8"))
     assert audit["n"] == 4 and audit["agree"] == 4 and audit["n_prompts"] == 4 and audit["seed"] == 0
+    assert "labeler" not in audit
+
+    assert main(["tally"] + args + ["--labeler", "iki model denetçi"]) == 0
+    audit = json.loads((run / "audit.json").read_text(encoding="utf-8"))
+    assert audit["labeler"] == "iki model denetçi"
 
 
 def test_describe_covers_every_rule_type_found_in_the_data():
