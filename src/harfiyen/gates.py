@@ -121,6 +121,8 @@ def check_data(test: str, data_path: str | Path, criteria: dict) -> str:
     """Test verisinin özeti config'deki değerle aynı değilse durdurur; özeti döndürür."""
     digest = sha256_file(data_path)
     expected = criteria.get("data_sha256", {}).get(test)
+    if not expected and test in criteria.get("final_only_tests", []):
+        raise GateError(f"'{test}' son ölçüm testi ama veri özeti kayıtlı değil; önce özet config'e yazılmalı")
     if expected and digest != expected:
         raise GateError(
             f"{data_path}: veri özeti beklenenden farklı ({digest[:12]}..., beklenen {expected[:12]}...); "
