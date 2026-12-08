@@ -293,3 +293,30 @@ def test_default_criteria_file_matches_the_written_criteria():
 @pytest.mark.skipif(not DATA.exists(), reason="data/ifeval_tr.jsonl yok: python scripts/fetch_ifeval_tr.py")
 def test_downloaded_data_matches_the_recorded_digest():
     assert sha256_file(DATA) == load_criteria()["data_sha256"]["ifeval_tr"]
+
+
+def test_check_data_refuses_final_tests_without_a_recorded_digest(tmp_path):
+    f = tmp_path / "veri.jsonl"
+    f.write_text("{}\n", encoding="utf-8")
+    criteria = {"data_sha256": {}, "final_only_tests": ["heldout"]}
+    with pytest.raises(GateError):
+        check_data("heldout", f, criteria)
+    assert check_data("dev", f, criteria) == sha256_file(f)
+
+
+def test_heldout_rule_types_are_six_known_types_from_different_families():
+    from harfiyen.constraints import check
+
+    types = load_criteria()["heldout"]["rule_types"]
+    assert len(types) == 6 and len({t.split(":")[0] for t in types}) == 6
+    kwargs = {
+        "change_case:capital_word_frequency": {"capital_relation": "at least", "capital_frequency": 1},
+        "detectable_content:postscript": {"postscript_marker": "Not:"},
+        "detectable_format:number_bullet_lists": {"num_bullets": 1},
+        "keywords:letter_frequency": {"let_relation": "at least", "letter": "a", "let_frequency": 1},
+        "length_constraints:number_paragraphs": {"num_paragraphs": 1},
+        "startend:end_checker": {"end_phrase": "son"},
+    }
+    for t in types:
+        assert isinstance(check(t, "* BİR madde\n\nNot: son", kwargs[t], mode="tr"), bool)
+    assert load_criteria()["heldout"]["min_prompts"] == 500
