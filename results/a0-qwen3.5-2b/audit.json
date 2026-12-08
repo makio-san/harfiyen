@@ -1,14 +1,8 @@
 {
   "n": 140,
-  "agree": 135,
+  "agree": 136,
   "n_prompts": 100,
   "disagreements": [
-    {
-      "key": "1128",
-      "id": "startend:end_checker",
-      "human": false,
-      "code": true
-    },
     {
       "key": "1220#2",
       "id": "startend:quotation",
@@ -35,5 +29,5 @@
     }
   ],
   "seed": 0,
-  "labeler": "iki bağımsız model denetçi (A: claude-fable-5-2, B: claude-opus-5-5), kör; ayrıştıklarında kontrol koduna karşı olan karar yazıldı; insan gözden geçirmesi bekliyor"
+  "labeler": "131 kural: iki bağımsız kör model denetçi (claude-fable-5-2, claude-opus-5-5) aynı kararda (128'inde ikisi de emin; 3'ü sonradan çıkarılan 5029 ve 2078 isteklerinde); 8 emin olunmayan kural: üçüncü kör denetçiyle (claude-sonnet-5-5) üçte iki çoğunluk; 1 kural (1128): insan"
 }
