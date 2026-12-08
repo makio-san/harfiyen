@@ -199,6 +199,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--mode", choices=["tr", "naive"], default="tr")
     p.add_argument("--criteria", default=str(DEFAULT_CRITERIA))
     p.add_argument("--sheet", help="tally: doldurulmuş sayfa (varsayılan: <koşu>/audit_sheet.jsonl)")
+    p.add_argument("--labeler", help="tally: kararları kimin verdiği (audit.json'a yazılır)")
     p.add_argument("--out", help="page: HTML dosyasının yolu (varsayılan: <koşu>/audit_sheet.html)")
     args = p.parse_args(argv)
 
@@ -233,6 +234,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"DURDURULDU: {e}")
         return 2
     result["seed"] = args.seed
+    if args.labeler:
+        result["labeler"] = args.labeler
     (run / "audit.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"uyum {result['agree']}/{result['n']} = {result['agree'] / result['n']:.3f} ({result['n_prompts']} istek)")
     for d in result["disagreements"]:
