@@ -557,3 +557,14 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 - **Testler:** 208 geçti.
 - **Eksik:** `heldout` ve `dev` A0 ölçümü (Kaggle).
 
+## 2026-12-10: Taban model (A0) `dev` ve `heldout` setlerinde ölçüldü (ana oturum)
+
+- **Üretim:** Kaggle, defter `notebooks/kaggle_heldout_a0.ipynb` (sürüm 2), kod `d7c7df0`, cuda, float32, paket boyutu 8, 7.345 saniye. Veri özetleri config ile aynı (`dev` `1482f166...`, `heldout` `c37a60c7...`). Cevaplar `results/a0-qwen3.5-2b/dev.responses.jsonl` (300) ve `heldout.responses.jsonl` (600); boş cevap yok.
+- **Puan (istek düzeyi strict):** `dev` 171/300 = 0,570. `heldout` 332/600 = 0,553 (bootstrap %95: 0,513-0,593). Tavan sorunu yok (0,90'ın altında).
+- **`heldout` tür bazında (150'şer kural):** dipnot 0,927; paragraf sayısı 0,733; büyük harfli kelime 0,693; harf sayısı 0,693; madde sayısı 0,627; bitiş ifadesi 0,320.
+- **Sahte cevap tabanlarıyla karşılaştırma:** `heldout` 0,553, yankı tabanı 0,232; `dev` 0,570, yankı tabanı 0,177.
+- **Bozulma belirtileri:** `dev` döngü 9, yabancı yazı 2, kesilen 19; `heldout` döngü 30, yabancı yazı 4, Türkçe olmayan 1, kesilen 43.
+- **Eğitim ödülüyle (bilgi için; test puanı değil):** korumalı B1 `dev`'de 155/300, `heldout`'ta 312/600; B2 ortalaması 0,667 ve 0,590.
+- **Erişim günlüğü:** `heldout` puanlaması kaydedildi (A0, v1). Günlükte ayrıca başka bir oturumun Qwen4 referans ölçümü kaydı var (10:17).
+- **Durum:** Aşama 3 çıkış koşulundaki son eksik (A0 ölçümü) tamamlandı; denetim bekleniyor.
+
