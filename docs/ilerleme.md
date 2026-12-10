@@ -518,3 +518,13 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 - **Kilit anında görülmüş sonuçlar:** yalnızca A0 (Qwen3.5-2B): IFEval-TR birincil 157/333 = 0,471; CETVEL (Mac) 0,589; denetim uyumu 136/140. Hiçbir eğitilmiş model sonucu yok.
 - **Sıradaki:** Aşama 3 (eğitim, `dev` ve `heldout` setleri; ödül kodu).
 
+## 2026-12-10: Aşama 3, veri setleri ve ödül kodu (ana oturum)
+
+- **Üretici** (`src/harfiyen/synth.py`, `topics.py`): 240 konu × 12 yazı türü. Kuralın Türkçe cümlesi ile kontrol kodunun argümanları aynı yerden üretilir. Birlikte sağlanamayan türler aynı isteğe konmaz (örnek: büyük harf + küçük harf, JSON + virgül yasağı dışındaki çoğu kural).
+- **Setler** (`datasets/`): `train` 4.000 istek (18 görülen tür, her tür 399-400 kez; 1 / 2 / 3 kurallı 1.581 / 1.648 / 771), `dev` 300 istek (18 tür, 29-32 kez), `heldout` 600 istek (6 tür, her biri 150 kural; 300 tek kurallı, 300 çift kurallı; 15 çiftin her biri 20 kez). Aynı tohum aynı dosyayı veriyor (iki kez üretildi, özetler aynı).
+- **Örtüşme denetimi:** konular setler arasında ayrık (160 / 20 / 60); ortak temel görev 0; IFEval-TR ile aynı istek 0. `train` ve `dev` içinde `heldout` türü yok.
+- **Sahte cevap tabanları:** `heldout` kısa 0,078, yankı 0,223; `dev` kısa 0,070, yankı 0,183. Özetlerle birlikte config'e yazıldı.
+- **Ödül** (`src/harfiyen/reward.py`): B1 (hepsi ya da hiç), B2 (oran), B3 (B2, `naive` kontrol); belgede yazılı 6 koruma. A0'ın 350 IFEval-TR cevabında deneme (yalnızca ödül kodunu sınamak için, yeni puanlama değil): strict 158 iken korumalı B1 144; tetiklenen korumalar: döngü 19, iç tırnak 14, bitişten sonra metin 9, yabancı yazı 3, cevapsız tekrar 1.
+- **Testler:** 208 geçti (23 yeni).
+- **Eksik:** `heldout` ve `dev` için A0 ölçümü (GPU gerekir; Kaggle). Bu yapılmadan Aşama 3 kapanmaz ve eğitim başlamaz.
+
