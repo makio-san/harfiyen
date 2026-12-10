@@ -21,7 +21,7 @@ FORMS = (
     "{S} hakkında bir sosyal medya paylaşımı yaz.",
     "{S} konusunda yeni başlayanlar için bir rehber yaz.",
     "{S} hakkında kısa bir hikâye yaz.",
-    "{S} konusunun artılarını ve eksilerini karşılaştır.",
+    "{S} hakkında bir radyo programı için kısa bir metin yaz.",
 )
 
 _RAW = """
@@ -198,7 +198,7 @@ gazete okumak|gazete,haber,köşe
 kukla tiyatrosu|kukla,sahne,çocuk
 gölge oyunu|perde,gölge,figür
 meddah geleneği|meddah,hikâye,taklit
-nasreddin hoca fıkraları|fıkra,hoca,eşek
+nasreddin Hoca fıkraları|fıkra,hoca,eşek
 atasözleri|atasözü,anlam,öğüt
 tekerlemeler|tekerleme,ses,hız
 ninniler|ninni,bebek,uyku

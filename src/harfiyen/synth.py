@@ -188,14 +188,14 @@ def _bullets(rng, ctx) -> Rule:
 
 
 def _constrained(rng, ctx) -> Rule:
-    return {}, f"Cevabının sonunda bu konuyu önerip önermediğini şu seçeneklerden biriyle aynen belirt: {OPTIONS}"
+    return {}, f"Cevabının sonunda bu konuyu ilginç bulup bulmadığını şu seçeneklerden biriyle aynen belirt: {OPTIONS}"
 
 
 def _highlights(rng, ctx) -> Rule:
     n = rng.randint(1, 4)
     return (
         {"num_highlights": n},
-        f"Cevabının en az {n} bölümünü yıldız işaretleriyle vurgula, örneğin *vurgulanan bölüm*.",
+        f"Cevabında en az {n} ifadeyi yıldız işaretleri arasına alarak vurgula, örneğin *vurgulanan ifade*.",
     )
 
 
@@ -286,6 +286,13 @@ CONFLICTS: set[frozenset[str]] = (
         ),
     )
     | _pairs(("length_constraints:number_paragraphs",), ("length_constraints:nth_paragraph_first_word",))
+    # n. paragrafın ilk kelimesi: tekrar, bölüm başlığı ya da başlık 1. paragrafın başını alabilir.
+    | _pairs(
+        ("length_constraints:nth_paragraph_first_word",),
+        ("combination:repeat_prompt", "detectable_format:multiple_sections", "detectable_format:title"),
+    )
+    # "Aynen tekrar et" ile "tamamı büyük/küçük harf" kelimesi kelimesine okununca çelişir.
+    | _pairs(("combination:repeat_prompt",), _CASE[:2])
     | _pairs(("length_constraints:number_words",), ("length_constraints:number_sentences",))
     | _pairs(("startend:quotation",), ("combination:repeat_prompt", "startend:end_checker"))
 )
@@ -326,6 +333,10 @@ def _feasible(types: Sequence[str], kwargs: Sequence[dict]) -> bool:
         if t == "change_case:capital_word_frequency" and k["capital_relation"] == "less than":
             if sum(1 for w in ops.words(fixed) if w.isupper()) >= k["capital_frequency"] - 1:
                 return False
+        if t == "length_constraints:number_sentences" and k["relation"] == "less than":
+            # Her paragraf en az bir cümledir; cümle üst sınırı paragraf sayısına yer bırakmalı.
+            if any("num_paragraphs" in o and o["num_paragraphs"] >= k["num_sentences"] - 1 for o in kwargs):
+                return False
         if t == "keywords:frequency" and k["relation"] == "less than":
             if ops.lower(fixed).count(ops.lower(k["keyword"])) >= k["frequency"] - 1:
                 return False
@@ -334,6 +345,17 @@ def _feasible(types: Sequence[str], kwargs: Sequence[dict]) -> bool:
             if any(w in low.split() for w in k["forbidden_words"]):
                 return False
     return True
+
+
+_NOTE_IN_PARAGRAPH = "Notu son paragrafın içine yaz; notu ayrı bir paragraf olarak *** ile ayırma."
+
+
+def _join(types: Sequence[str], texts: Sequence[str]) -> str:
+    """Kural cümlelerini birleştirir. Satır içeren örnek (madde biçimi) sona alınır ki sonraki cümle ona yapışmasın."""
+    texts = sorted(texts, key=lambda t: "\n" in t)
+    if {"detectable_content:postscript", "length_constraints:number_paragraphs"} <= set(types):
+        texts.insert(len(texts) - 1 if "\n" in texts[-1] else len(texts), _NOTE_IN_PARAGRAPH)
+    return " ".join(texts)
 
 
 def capitalize(text: str) -> str:
@@ -362,7 +384,7 @@ def make_row(key: str, base: str, keywords: Sequence[str], types: Sequence[str],
         if _feasible(types, kwargs):
             return {
                 "key": key,
-                "prompt": base + " " + " ".join(text for _, text in rules),
+                "prompt": base + " " + _join(types, [text for _, text in rules]),
                 "instruction_id_list": list(types),
                 "kwargs": kwargs,
             }

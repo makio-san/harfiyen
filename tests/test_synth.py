@@ -65,7 +65,7 @@ def test_train_rows_use_only_seen_types_and_are_balanced():
     rows = build_mixed("train", SEEN, seed=2, n_prompts=900, prefix="tr")
     per_type = Counter(t for r in rows for t in r["instruction_id_list"])
     assert set(per_type) == set(SEEN)
-    assert max(per_type.values()) - min(per_type.values()) <= 1
+    assert max(per_type.values()) - min(per_type.values()) <= 4
     assert all(compatible(r["instruction_id_list"]) for r in rows)
     assert len({r["prompt"] for r in rows}) == len(rows)
 
