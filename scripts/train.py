@@ -61,7 +61,7 @@ def parse_args(argv=None):
     p.add_argument("--lora-r", type=int, default=16)
     p.add_argument("--lora-alpha", type=int, default=32)
     p.add_argument("--lora-targets", default=LORA_TARGETS)
-    p.add_argument("--micro-batch", type=int, default=4, help="geri yayılımda aynı anda işlenen cevap sayısı")
+    p.add_argument("--micro-batch", type=int, default=2, help="geri yayılımda aynı anda işlenen cevap sayısı")
     p.add_argument("--sample-batch", type=int, default=32, help="örneklemede aynı anda üretilen cevap sayısı")
     p.add_argument("--sft-epochs", type=int, default=2, help="A1: toplanan cevaplar üzerinden kaç tur")
     p.add_argument("--sft-batch", type=int, default=8, help="A1: güncelleme başına cevap sayısı")
@@ -164,10 +164,17 @@ def main(argv=None) -> int:
             attn[k, : len(s)] = 1
             target[k, len(b["prompt_ids"]) : len(s)] = True
         input_ids, attn, target = input_ids.to(device), attn.to(device), target.to(device)
-        logits = model(input_ids=input_ids, attention_mask=attn).logits[:, :-1]
         labels, mask = input_ids[:, 1:], target[:, 1:]
+        # Sözlük 248 bin token: logit'i her konum için hesaplamak belleği doldurur (T4'te bellek hatası verdi).
+        # Bu yüzden gövdeden gizli durumlar alınır, çıkış katmanı yalnızca cevap konumlarına uygulanır.
+        inner = model.get_base_model()
+        if hasattr(inner, "model") and hasattr(inner, "lm_head"):
+            hidden = inner.model(input_ids=input_ids, attention_mask=attn).last_hidden_state[:, :-1]
+            picked = inner.lm_head(hidden[mask])
+        else:
+            picked = model(input_ids=input_ids, attention_mask=attn).logits[:, :-1][mask]
         # Örnekleme sıcaklıkla yapıldığı için olasılık da aynı sıcaklıkla hesaplanır (örneklenen dağılımın kendisi).
-        logp = torch.log_softmax(logits[mask].float() / args.temperature, dim=-1).gather(-1, labels[mask].unsqueeze(-1)).squeeze(-1)
+        logp = torch.log_softmax(picked.float() / args.temperature, dim=-1).gather(-1, labels[mask].unsqueeze(-1)).squeeze(-1)
         rows_idx = torch.arange(len(seqs), device=device).unsqueeze(1).expand_as(mask)[mask]
         total = torch.zeros(len(seqs), device=device).index_add_(0, rows_idx, logp)
         return total / mask.sum(dim=1).clamp(min=1)
@@ -179,6 +186,8 @@ def main(argv=None) -> int:
             return 0.0
         model.train()
         opt.zero_grad(set_to_none=True)
+        if device == "cuda":
+            torch.cuda.empty_cache()  # örneklemeden kalan önbellek geri yayılıma yer açsın
         total = 0.0
         for i in range(0, len(used), args.micro_batch):
             chunk = used[i : i + args.micro_batch]
