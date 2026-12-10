@@ -19,8 +19,8 @@
     "cetvel/exams_tr": "e6ab4756bcd77c28d63ed3cbcb952926d3cb31eb39a0002251a33eaa47fa0232",
     "cetvel/belebele_tr": "762537ba3a0c53a0041fe7231502a63b2a1e8c10b792941ed8d7d7e9ddf5b19f",
     "cetvel/xcopa_tr": "86c1d7404f3d7954f37c800ed04e522984cc97da271e620f8a63589aca3bb1a1",
-    "heldout": "a9a2c61584bf805c9e135d04d6d34968edc31c295539e9e7cf25ba89c7e4348c",
-    "dev": "a933b0c4e953bd5d79aeac5034b5d0d66f5fc59f7069c773adc516d939e96d04"
+    "heldout": "c37a60c77700922f6cb6c7ca5b6486402c6031dec6842323328b1d40c8147233",
+    "dev": "1482f166e394d3aa5675e92a7fdb46f2a58592781551ef68fdd4a78d6f4f9431"
   },
   "exclude_keys": {
     "ifeval_tr": ["1012", "1174", "1287", "1879", "2078", "2180", "2395", "3691", "5026", "5029", "5053", "5055", "5056", "5057", "5078", "5101", "5116"]
@@ -45,8 +45,8 @@
   "final_only_tests": ["ifeval_tr", "heldout"],
   "free_point_baselines": {
     "ifeval_tr": {"short": 0.111, "echo": 0.282, "n_prompts": 333},
-    "heldout": {"short": 0.078, "echo": 0.223, "n_prompts": 600},
-    "dev": {"short": 0.070, "echo": 0.183, "n_prompts": 300}
+    "heldout": {"short": 0.078, "echo": 0.232, "n_prompts": 600},
+    "dev": {"short": 0.053, "echo": 0.177, "n_prompts": 300}
   },
   "free_point_margin": 0.10,
   "degradation_margin": 0.02,
