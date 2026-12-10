@@ -473,3 +473,12 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 - **Kodla denenen risk:** tamamı büyük harfli cevapta Türkçe anahtar kelime eşleşmesi. `check` ile denendi: "KISITLAMA" `kısıtlama` ile, "ŞANZIMAN" `şanzıman` ile eşleşiyor; "İ" harfleri `i` olarak sayılıyor. Sorun yok.
 - **Sınır:** iki tarama da model okumasıdır, insan taraması değil. Çıkarma listesi 17 istekte kaldı; birincil küme 333.
 
+## 2026-12-10: Kullanıcı 5 tartışmalı kurala baktı (ana oturum)
+
+- **Kararlar** (kullanıcı sohbette yazdı; sayfadaki işaretler tarayıcı bölmesi yeniden açılınca silinmişti): 1220#2 uymadı, 1367 uymadı, 1466 uymadı, 1893 uydu, 1601 uymadı.
+- **Modellerle karşılaştırma:** 3 kuralda model çoğunluğuyla aynı (1220#2, 1367, 1466). 2 kuralda tersine: 1893'te üç model "uymadı" demişti, insan "uydu" dedi (1128'deki kararıyla tutarlı); 1601'de iki model "uydu", biri "uymadı" demişti, insan "uymadı" dedi.
+- **Uyum:** 136/140 = **0,971** (değişmedi; 1893 ayrışmadan çıktı, 1601 girdi). Kodla ayrışan 4 kural: 1220#2, 1466 (tırnak), 1367 (dipnot konumu), 1601 (istekten kopyalanan vurgu). Hepsinde kod "uydu" diyor.
+- **Kimin kararı:** 6 kural insan (1128 ve bu 5), 3 kural üç modelin oybirliği (1203, 1644, 5037), 131 kural iki modelin ortak kararı.
+- **Not:** insanın baktığı 6 kuralın 3'ünde model çoğunluğu ya da ilk iki denetçi farklı karar vermişti (1128, 1893, 1601). Bu, insanın bakmadığı 134 kuralda da model kararlarının bir kısmının insan kararından ayrışabileceğini gösterir; bu 6 kural ise en tartışmalı olanlar diye seçilmişti, yani oran geri kalanına taşınamaz.
+- **Yorum kılavuzu** iki maddede düzeltildi (`docs/basari-olcutleri.md` "Elle denetim yöntemi" 6. madde).
+
