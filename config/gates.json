@@ -1,9 +1,9 @@
 {
-  "version": "v0-taslak",
-  "locked": false,
-  "locked_at": null,
-  "locked_commit": null,
-  "note": "Taslak. Taban ölçümünden (Aşama 1) sonra, ilk eğitimden önce v1 olarak kilitlenir; kilitten sonra eşikler değişmez. Sayılar docs/basari-olcutleri.md ile aynı olmalı.",
+  "version": "v1",
+  "locked": true,
+  "locked_at": "2026-12-10",
+  "locked_commit": "a33a08c5df4dc042e69d5399f3eb60854665a4fc",
+  "note": "Kilitli. Eşikler, test verileri, puanlama ve karar kodu, hariç tutulan istekler ve heldout tür listesi değişmez (docs/basari-olcutleri.md, değişmez kural 1). locked_commit kilit commit'inin ebeveynidir.",
   "models": {
     "pilot": "Qwen/Qwen3.5-0.8B",
     "main": "Qwen/Qwen3.5-2B"
