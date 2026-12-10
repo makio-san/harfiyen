@@ -85,3 +85,49 @@ def reward_trend(log: Sequence[Mapping], window: int = 20) -> dict:
         return {"n_steps": len(values), "enough": False}
     first, last = sum(values[:window]) / window, sum(values[-window:]) / window
     return {"n_steps": len(values), "enough": True, "first": round(first, 4), "last": round(last, 4), "gain": round(last - first, 4)}
+
+
+def load_log(path) -> list[dict]:
+    import json
+
+    with open(path, encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
+def pilot_report(log: Sequence[Mapping], window: int = 20) -> dict:
+    """Pilotun çıkış koşulu için özet: ödül artıyor mu, cevaplar düzgün bitiyor mu?"""
+    rows = [r for r in log if "reward_mean" in r and r.get("phase") != "sft"]
+    if not rows:
+        return {"n_steps": 0}
+    head, tail = rows[:window], rows[-window:]
+    mean = lambda part, key: round(sum(float(r[key]) for r in part) / len(part), 4)  # noqa: E731
+    guards = lambda part: dict(sorted(Counter(k for r in part for k, v in r.get("guards", {}).items() for _ in range(v)).items()))  # noqa: E731
+    return {
+        "n_steps": len(rows),
+        "window": min(window, len(rows)),
+        "reward_mean": {"first": mean(head, "reward_mean"), "last": mean(tail, "reward_mean")},
+        "reward_full": {"first": mean(head, "reward_full"), "last": mean(tail, "reward_full")},
+        "truncated": {"first": mean(head, "truncated"), "last": mean(tail, "truncated")},
+        "mean_tokens": {"first": mean(head, "mean_tokens"), "last": mean(tail, "mean_tokens")},
+        "informative_groups": {"first": mean(head, "informative_groups"), "last": mean(tail, "informative_groups")},
+        "guards": {"first": guards(head), "last": guards(tail)},
+        "trend": reward_trend(rows, window),
+    }
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    import argparse
+    import json
+    from pathlib import Path
+
+    p = argparse.ArgumentParser(description="Eğitim günlüğünün özeti (ilk ve son adımlar)")
+    p.add_argument("run", help="koşu klasörü (içinde train_log.jsonl)")
+    p.add_argument("--window", type=int, default=20)
+    args = p.parse_args(argv)
+    report = pilot_report(load_log(Path(args.run) / "train_log.jsonl"), args.window)
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
