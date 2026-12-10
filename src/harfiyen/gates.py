@@ -155,6 +155,31 @@ def log_event(results_root: str | Path, entry: dict) -> None:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
+ENV_FIELDS = ("device", "dtype", "batch_size")
+
+
+def generation_env(run: Run, test: str) -> dict:
+    """Koşunun bu test için cevap üretim ortamı: test başına kayıt varsa o, yoksa koşunun genel kaydı."""
+    source = run.meta.get("tests", {}).get(test) or run.meta
+    return {key: source.get(key) for key in ENV_FIELDS}
+
+
+def environment_warnings(test: str, base_runs: Sequence[Run], trained_runs: Sequence[Run], criteria: dict) -> list[str]:
+    """Üretim ortamı uyarıları. Yalnızca uyarıdır; hiçbir eşiğin puanını ya da durumunu değiştirmez."""
+    warnings = []
+    envs = {run.name: generation_env(run, test) for run in [*base_runs, *trained_runs]}
+    expected = criteria.get("generation_env")
+    if expected:
+        for name, env in envs.items():
+            diff = [f"{k} {env.get(k)!r} (ölçüt {expected[k]!r})" for k in ENV_FIELDS if k in expected and env.get(k) != expected[k]]
+            if diff:
+                warnings.append(f"{name}: '{test}' cevapları ölçütteki ortamda üretilmemiş: {', '.join(diff)}")
+    for key in ENV_FIELDS:
+        if len({json.dumps(env.get(key)) for env in envs.values()}) > 1:
+            warnings.append(f"'{test}': '{key}' koşular arasında farklı; tabanı aynı ortamda yeniden üret")
+    return warnings
+
+
 # --- Eşik türleri ---------------------------------------------------------------
 
 
@@ -337,6 +362,7 @@ def compare(
             [r.extra(name) for r in trained_runs],
             criteria.get("degradation_margin", 0.0),
         )
+        gain[0].warnings += environment_warnings(test, base_runs, trained_runs, criteria)
 
     if test in criteria["final_only_tests"]:
         log_event(
