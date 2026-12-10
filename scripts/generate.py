@@ -56,6 +56,7 @@ def main() -> int:
     p.add_argument("--condition", default="A0")
     p.add_argument("--data", default=str(ROOT / "data" / "ifeval_tr.jsonl"))
     p.add_argument("--limit", type=int, default=None, help="yalnızca ilk N istek (deneme için)")
+    p.add_argument("--adapter", help="eğitilmiş LoRA ağırlıklarının klasörü")
     p.add_argument("--test", default="ifeval_tr", help="test adı; cevaplar <run>/<test>.responses.jsonl olur")
     p.add_argument("--batch-size", type=int, default=8)
     p.add_argument("--max-new-tokens", type=int, default=1024)
@@ -93,7 +94,12 @@ def main() -> int:
     tok.padding_side = "left"
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
-    model = AutoModelForCausalLM.from_pretrained(model_path, dtype=dtype).to(device).eval()
+    model = AutoModelForCausalLM.from_pretrained(model_path, dtype=dtype).to(device)
+    if args.adapter:
+        from peft import PeftModel
+
+        model = PeftModel.from_pretrained(model, args.adapter).merge_and_unload()
+    model.eval()
 
     truncated = 0
     t0 = time.time()
@@ -155,6 +161,7 @@ def main() -> int:
     tests[args.test] = {
         **env,
         "data_sha256": data_digest,
+        "adapter": args.adapter,
         "n_responses": len(load_done(out_path)),
         "truncated": prev.get("truncated", 0) + truncated,
     }
@@ -169,6 +176,9 @@ def main() -> int:
                 "truncated_this_session": meta.get("truncated_this_session", 0) + truncated,
             }
         )
+    else:
+        for key, value in env.items():  # eğitim betiğinin yazdığı meta'da üretim ortamı yoksa tamamla
+            meta.setdefault(key, value)
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"bitti ({args.test}): {tests[args.test]['n_responses']} cevap, bu oturumda {truncated} kesildi", file=sys.stderr)
     return 0
