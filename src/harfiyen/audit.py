@@ -200,11 +200,29 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--criteria", default=str(DEFAULT_CRITERIA))
     p.add_argument("--sheet", help="tally: doldurulmuş sayfa (varsayılan: <koşu>/audit_sheet.jsonl)")
     p.add_argument("--labeler", help="tally: kararları kimin verdiği (audit.json'a yazılır)")
+    p.add_argument("--final", action="store_true", help="son ölçüm: A0 dışındaki koşular için kilit ister")
+    p.add_argument("--results-root", default=None)
     p.add_argument("--out", help="page: HTML dosyasının yolu (varsayılan: <koşu>/audit_sheet.html)")
     args = p.parse_args(argv)
 
     run = Path(args.run)
     sheet_path = run / SHEET
+    # Son ölçüm testinde eğitilmiş koşunun cevaplarını örneklemek ya da puanlamak bir erişimdir.
+    from .gates import DEFAULT_RESULTS, GateError, guard_scoring, log_event
+
+    criteria = load_criteria(args.criteria)
+    if args.cmd in ("sample", "tally") and args.test in criteria.get("final_only_tests", []):
+        try:
+            guarded = guard_scoring(args.test, run, args.final, criteria)
+        except GateError as e:
+            print(f"DURDURULDU: {e}")
+            return 2
+        if guarded is not None and guarded.condition != "A0":
+            log_event(
+                args.results_root or DEFAULT_RESULTS,
+                {"kind": f"denetim:{args.cmd}", "test": args.test, "criteria_version": criteria["version"],
+                 "run": guarded.name, "condition": guarded.condition, "final": True},
+            )
     if args.cmd == "sample":
         if sheet_path.exists():
             print(f"DURDURULDU: {sheet_path} zaten var; doldurulmuş kararların üzerine yazmıyorum")

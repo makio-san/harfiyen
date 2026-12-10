@@ -115,9 +115,28 @@ def main(argv: Sequence[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Cevaplardaki bozulma belirtilerini sayar")
     p.add_argument("--run", required=True, help="koşu klasörü (içinde <test>.responses.jsonl)")
     p.add_argument("--test", default="ifeval_tr")
+    p.add_argument("--final", action="store_true", help="son ölçüm: A0 dışındaki koşular için kilit ister")
+    p.add_argument("--criteria", default=None)
+    p.add_argument("--results-root", default=None)
     args = p.parse_args(argv)
 
+    # Son ölçüm testinde eğitilmiş koşunun cevaplarına bakmak da bir erişimdir: kilit, --final ve günlük.
+    from .gates import DEFAULT_CRITERIA, DEFAULT_RESULTS, GateError, guard_scoring, load_criteria, log_event
+
+    criteria = load_criteria(args.criteria or DEFAULT_CRITERIA)
     run = Path(args.run)
+    if args.test in criteria.get("final_only_tests", []):
+        try:
+            guarded = guard_scoring(args.test, run, args.final, criteria)
+        except GateError as e:
+            print(f"DURDURULDU: {e}")
+            return 2
+        if guarded is not None and guarded.condition != "A0":
+            log_event(
+                args.results_root or DEFAULT_RESULTS,
+                {"kind": "tanılama", "test": args.test, "criteria_version": criteria["version"], "run": guarded.name,
+                 "condition": guarded.condition, "final": True},
+            )
     result = diagnose(load_response_records(run / f"{args.test}.responses.jsonl"))
     if result["truncated"] is None:
         meta_path = run / "meta.json"
