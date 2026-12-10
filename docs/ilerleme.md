@@ -482,3 +482,31 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 - **Not:** insanın baktığı 6 kuralın 3'ünde model çoğunluğu ya da ilk iki denetçi farklı karar vermişti (1128, 1893, 1601). Bu, insanın bakmadığı 134 kuralda da model kararlarının bir kısmının insan kararından ayrışabileceğini gösterir; bu 6 kural ise en tartışmalı olanlar diye seçilmişti, yani oran geri kalanına taşınamaz.
 - **Yorum kılavuzu** iki maddede düzeltildi (`docs/basari-olcutleri.md` "Elle denetim yöntemi" 6. madde).
 
+## 2026-12-10: v1 kilidinden önceki son denetim (denetçi)
+
+**Aşama:** 2 (kilit). Ölçütler `v0-taslak`, kilit yok. HEAD `d2346a5` (= `main`), çalışma ağacı temiz. Yeni ölçüm yapılmadı; erişim günlüğüne kayıt eklenmedi (hâlâ 2 puanlama, ikisi A0).
+
+**Ne ölçüldü** (satır içi Python, dosya yazmadan): testler `185 passed`. Veri özetleri config ile aynı, A0 cevapları `e13ad52f...`. Birincil skor 157/333 = 0,4715 (%95: 0,417-0,526), bayraklar raporla 350/350 aynı; 350 istekte 0,457. Sahte cevap tabanları 0,111 ve 0,282 (333 istek). 237 / 59 / 37 bölmesi ve "8 aileden 6'sı" doğru. Elle denetimde `check_same_sheet` geçti, `sample` sayfayı birebir üretiyor, `tally` 136/140 = 0,971 (Wilson alt sınırı 0,929). `audit_labels` ile `audit_filled` 140/140 tutarlı: 131 iki model, 3 üç model, 6 insan (1128 ve 1893 uydu; 1220#2, 1367, 1466, 1601 uymadı).
+
+**Belge ile config:** bütün sayılar ve listeler aynı; önceki 7 madde eksiksiz yazılmış. Eksikler: `rl_over_rft` satırı testi söylemiyor (config `ifeval_tr`). `heldout` tabloda "en az 500", tanımda "600". Bileşim oranları yalnızca belgede.
+
+**Kod:** kilitsiz `--final` reddi, günlük, veri özeti ve özetsiz `heldout`'un durması doğru çalışıyor. Ama:
+(a) Kilit listesi karar kodunu (`stats.py`; `gates.py` içindeki `paired_gain`, `max_drop`, `min_ratio`) kapsamıyor.
+(b) `audit.py tally` son ölçüm cevaplarını `--final`, kilit ve günlük olmadan puanlıyor.
+(c) `audit.py`, iki testi tek `audit.json`'da toplayamıyor; A0 klasöründe sayfa zaten var.
+(d) `min_ratio` koşulları topluyor.
+(e) `generate.py`'nin varsayılanları `generation_env` ile uyuşmuyor ve `compare` ortamı karşılaştırmıyor.
+(f) `locked_commit` tanımsız: bir commit kendi özetini içeremez.
+(g) Bir denetçinin emin olmadığı 3 kural (2078#0, 5029#0, 5029#1) yükseltilmedi; en kötü durumda uyum 133/140 = 0,950.
+
+**Eskimiş metin:** README satır 7, 20 ve 81; belge başlığı (satır 3-6); `.claude/agents/basari-denetcisi.md` satır 30 ("347").
+
+**Önerilen karar:** DUR (tek madde). Değişmez kural 1'de "puanlama kodu (...)" yerine "puanlama ve karar kodu (`src/harfiyen/constraints.py`, `ifeval_tr.py`, `trtext.py`, `stats.py`; `gates.py` içindeki `_flags`, `_pool`, `paired_gain`, `max_drop`, `min_ratio`; `audit.py` içindeki `tally`)" yazılsın ve şu cümle eklensin: "Bu dosyalarda kilitten sonra yalnızca puanı ve kararı değiştirmeyen eklemeler yapılabilir: daha sıkı erişim denetimi, günlük, uyarı, dosya düzeni. Her biri gerekçesiyle 'Değişiklikler' bölümüne yazılır; testler, kilit commit'indeki cevaplarla aynı puanı ve aynı durumu verdiğini gösterir." Engel olmayan düzeltmeler (`locked_commit` tanımı, `rl_over_rft` testi, 600 istek, Aşama 3 çıkış koşulu, 3 yükseltilmemiş kural, README ve agent dosyası) kilit commit'inden önce yapılır. (b)-(e) arasındaki kod işleri kilitten sonra, Aşama 5 ve 6'dan önce yapılır.
+
+**Not:** bu giriş denetçi tarafından yazılamadı. Yazma kancası, taşınan oturumda `CLAUDE_PROJECT_DIR` eski klasörü gösterdiği için büyük olasılıkla `docs/ilerleme.md`'yi de engelledi. Giriş ana oturumca eklendi.
+
+## 2026-12-10: Son denetimin maddeleri yazıldı (ana oturum)
+
+- Kilide engel olan tek madde (değişmez kural 1'in karar kodunu kapsaması) denetçinin önerdiği metinle yazıldı.
+- Engel olmayan düzeltmeler yapıldı: `locked_commit` tanımı (kilit commit'inin ebeveyni), `rl_over_rft` test adı, 600 istek, Aşama 3 çıkış koşulu, yükseltilmeyen 3 kural, README ve denetçi dosyasındaki eskimiş sayılar.
+- Kilitten sonraya kalan kod işleri `docs/basari-olcutleri.md` "Değişiklikler" son maddesinde listeli.
