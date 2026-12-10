@@ -607,3 +607,4 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 
 - Pilot: sürüm 3 bir saatten uzun sırada bekledi (kota 3/30 saat, hata yok); iptal edildi, aynı defter sürüm 4 olarak yeniden gönderildi ve hemen başladı.
 - Pilot sürüm 4: taban cevapları üretildi (0.8B A0, dev 0.337), eğitim başlamadan hata verdi: Kaggle imajındaki torchao 0.10.0, peft ile uyumsuz (ImportError). Defter düzeltildi (torchao kaldırılır, peft 0.22.0 sabitlenir, LoRA baştan denenir, eğitim bitmezse durur); sürüm 5 gönderildi.
+- Pilot sürüm 5: LoRA kuruldu, ilk güncellemede GPU belleği yetmedi (CUDA out of memory; 248 bin tokenlık sözlükte logit her konum için hesaplanıyordu). Düzeltme: çıkış katmanı yalnızca cevap konumlarına uygulanır (yerelde tam hesapla fark 0,0), geri yayılım paketi 4 yerine 2, defterde eğitim başa alındı. Sürüm 6 gönderildi.
