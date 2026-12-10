@@ -587,3 +587,13 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 - **Önerilen karar:** GEÇ (Aşama 4, 0.8B pilot, yalnızca `dev`). Engel yok. Kayda geçmesi önerilen sınırlar: bitiş ifadesinin tırnaksız olması (heldout_gain'in bir kısmı bu kopyalama davranışından gelebilir; Aşama 6'da tür bazında ayrıca raporlanmalı); not açıklama cümlesindeki `***`. Set A0 görüldükten sonra yalnızca çıkarma kuralına uyan veri hatasıyla yeniden üretilebilir; bu ikisi o kurala uymuyor.
 - **Not:** giriş denetçinin raporundan ana oturumca eklendi (yazma kancası engelledi).
 
+## 2026-12-10: Aşama 4 hazırlığı, eğitim kodu (ana oturum)
+
+- **Kod:** `scripts/train.py` (GRPO: B1, B2, B3, C1; doğrulananlarla ince ayar: A1; LoRA), `src/harfiyen/grpo.py` (avantaj, istek sırası, adım özeti; 6 test). `scripts/generate.py` artık `--adapter` alıyor.
+- **GRPO ayarı (pilot varsayılanları):** adım başına 4 istek × 8 cevap; cevap en fazla 512 token; örnekleme sıcaklığı 0,8, tekrar cezası yok; LoRA r 16, alfa 32, dikkat ve MLP katmanlarının hepsinde; öğrenme hızı 5e-5; her grup bir kez kullanılır (oran kırpması ve KL yok); kayıp = -avantaj × token başına ortalama log olasılık (aynı sıcaklıkla).
+- **A1 ayarı:** aynı istek sırası ve aynı sayıda cevap; eğitimsiz model yazar, korumalı B1 ödülü 1 olanlar toplanır; sonra 2 tur klasik ince ayar.
+- **Sıcaklık seçimi:** 0.8B ile 24 örnekte sıcaklık 1,0'da 10 cevapta yabancı yazı vardı (koruma ödülü 0'lar), 0,8'de 3. Ortalama ödül ikisinde de yaklaşık 0,30. Varsayılan 0,8 yapıldı. Bu bir eğitim ayarıdır; ölçüm üretimi değişmedi.
+- **Yerel deneme (Mac, MPS, 0.8B, çok küçük ayar):** B2 2 adım + kaldığı yerden 3. adım, A1 toplama + ince ayar, eğitilmiş LoRA ile `dev` üretimi hatasız çalıştı. Bunlar yalnızca kodun çalıştığını gösterir; sonuç değildir.
+- **Pilot planı:** `notebooks/kaggle_pilot.ipynb`: 0.8B A0 `dev`, B2 150 adım (tohum 0), eğitilmiş modelin `dev` cevapları. Yalnızca `dev`.
+- **Kanca:** denetçinin yazma kancası artık kendi deposunun kökünü de kabul ediyor (taşınan oturumda `docs/ilerleme.md` engelleniyordu).
+
