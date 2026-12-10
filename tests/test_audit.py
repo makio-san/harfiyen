@@ -134,3 +134,28 @@ def test_cli_page_and_tally_with_an_external_sheet(tmp_path):
     items[0]["response"] = "başka cevap"
     filled.write_text("".join(json.dumps(i) + "\n" for i in items), encoding="utf-8")
     assert main(["tally"] + args + ["--sheet", str(filled)]) == 2  # sayfa değiştirilmiş
+
+
+def test_cli_guards_trained_runs_on_final_tests(tmp_path, capsys):
+    data = tmp_path / "data.jsonl"
+    data.write_text("".join(json.dumps(r) + "\n" for r in _rows(6)), encoding="utf-8")
+    run = tmp_path / "b2"
+    run.mkdir()
+    (run / "meta.json").write_text(json.dumps({"condition": "B2", "model": "m", "seed": 0}), encoding="utf-8")
+    (run / "ifeval_tr.responses.jsonl").write_text(
+        "".join(json.dumps({"key": str(i), "response": "a b"}) + "\n" for i in range(6)), encoding="utf-8"
+    )
+    root = tmp_path / "log"
+
+    def crit(locked):
+        path = tmp_path / f"gates-{locked}.json"
+        path.write_text(json.dumps({"version": "v1", "locked": locked, "final_only_tests": ["ifeval_tr"]}), encoding="utf-8")
+        return str(path)
+
+    args = ["--run", str(run), "--data", str(data), "--n", "4", "--results-root", str(root)]
+    assert main(["sample", *args, "--criteria", crit(True)]) == 2  # --final yok
+    assert main(["sample", *args, "--criteria", crit(False), "--final"]) == 2  # kilit yok
+    assert not (run / "audit_sheet.jsonl").exists() and not root.exists()
+    assert main(["sample", *args, "--criteria", crit(True), "--final"]) == 0
+    entry = json.loads((root / "test_erisim_gunlugu.jsonl").read_text(encoding="utf-8").splitlines()[0])
+    assert (entry["kind"], entry["run"], entry["condition"]) == ("denetim:sample", "b2", "B2")

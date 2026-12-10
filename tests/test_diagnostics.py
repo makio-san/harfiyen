@@ -80,3 +80,38 @@ def test_cli_writes_the_file_and_falls_back_to_meta_for_truncation(tmp_path, cap
     d = json.loads((run / "dev.diagnostics.json").read_text(encoding="utf-8"))
     assert d["loop"]["n"] == 1
     assert d["truncated"] == {"n": 1, "rate": 0.5, "keys": None, "source": "meta"}
+
+
+def _final_run(tmp_path, condition):
+    import json as _json
+
+    run = tmp_path / f"run-{condition}"
+    run.mkdir()
+    (run / "meta.json").write_text(_json.dumps({"condition": condition, "model": "m", "seed": 0}), encoding="utf-8")
+    (run / "ifeval_tr.responses.jsonl").write_text(_json.dumps({"key": "1", "response": "Bir cevap.", "truncated": False}) + "\n", encoding="utf-8")
+    return run
+
+
+def _crit_file(tmp_path, locked):
+    import json as _json
+
+    path = tmp_path / f"criteria-{locked}.json"
+    path.write_text(_json.dumps({"version": "v1" if locked else "v0", "locked": locked, "final_only_tests": ["ifeval_tr"]}), encoding="utf-8")
+    return str(path)
+
+
+def test_cli_guards_trained_runs_on_final_tests(tmp_path, capsys):
+    import json as _json
+
+    root = tmp_path / "log"
+    base = ["--results-root", str(root)]
+    a0, b2 = _final_run(tmp_path, "A0"), _final_run(tmp_path, "B2")
+    locked, unlocked = _crit_file(tmp_path, True), _crit_file(tmp_path, False)
+    assert main(["--run", str(a0), "--criteria", locked, *base]) == 0  # A0 serbest, günlüğe yazılmaz
+    assert not root.exists()
+    assert main(["--run", str(b2), "--criteria", locked, *base]) == 2  # --final yok
+    assert main(["--run", str(b2), "--criteria", unlocked, "--final", *base]) == 2  # kilit yok
+    assert not (b2 / "ifeval_tr.diagnostics.json").exists()
+    assert main(["--run", str(b2), "--criteria", locked, "--final", *base]) == 0
+    entries = [_json.loads(l) for l in (root / "test_erisim_gunlugu.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert [(e["kind"], e["run"], e["condition"]) for e in entries] == [("tanılama", "run-B2", "B2")]

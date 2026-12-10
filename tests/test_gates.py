@@ -320,3 +320,32 @@ def test_heldout_rule_types_are_six_known_types_from_different_families():
     for t in types:
         assert isinstance(check(t, "* BİR madde\n\nNot: son", kwargs[t], mode="tr"), bool)
     assert load_criteria()["heldout"]["min_prompts"] == 500
+
+
+def test_environment_mismatch_warns_without_changing_the_decision(tmp_path):
+    from harfiyen.gates import environment_warnings, generation_env, load_run
+
+    flags_b, flags_t = [False] * 60 + [True] * 40, [True] * 100
+    env = {"device": "cuda", "dtype": "torch.float32", "batch_size": 8}
+
+    def with_env(d, top=None, per_test=None):
+        meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
+        meta.update(top or {})
+        if per_test:
+            meta["tests"] = {"dev": per_test}
+        (d / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+        return d
+
+    base = with_env(_run(tmp_path, "a0", "A0", flags_b), top=env)
+    same = [with_env(_run(tmp_path, f"b2-{s}", "B2", flags_t, seed=s), top={"device": "mps"}, per_test=env) for s in range(3)]
+    crit = {**_criteria(), "generation_env": env}
+    clean = _by_gate(compare("dev", [base], same, criteria=crit, results_root=tmp_path))["gain"]
+    assert generation_env(load_run(same[0]), "dev") == env  # test başına kayıt önceliklidir
+    assert not [w for w in clean.warnings if "ortam" in w or "farklı" in w]
+
+    other = with_env(_run(tmp_path, "b2-x", "B2", flags_t, seed=9), top={**env, "dtype": "torch.bfloat16", "batch_size": 4})
+    mixed = _by_gate(compare("dev", [base], [*same, other], criteria=crit, results_root=tmp_path))["gain"]
+    assert mixed.status == clean.status
+    text = " ".join(mixed.warnings)
+    assert "b2-x" in text and "dtype" in text and "batch_size" in text
+    assert environment_warnings("dev", [load_run(base)], [load_run(d) for d in same], crit) == []
