@@ -510,3 +510,11 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 - Kilide engel olan tek madde (değişmez kural 1'in karar kodunu kapsaması) denetçinin önerdiği metinle yazıldı.
 - Engel olmayan düzeltmeler yapıldı: `locked_commit` tanımı (kilit commit'inin ebeveyni), `rl_over_rft` test adı, 600 istek, Aşama 3 çıkış koşulu, yükseltilmeyen 3 kural, README ve denetçi dosyasındaki eskimiş sayılar.
 - Kilitten sonraya kalan kod işleri `docs/basari-olcutleri.md` "Değişiklikler" son maddesinde listeli.
+
+## 2026-12-10: Ölçütler v1 olarak kilitlendi (ana oturum)
+
+- **Karar:** kullanıcı onayladı ("Evet, kilitle"). `config/gates.json`: `version` v1, `locked` true, `locked_at` 2026-12-10, `locked_commit` `a33a08c` (kilit commit'inin ebeveyni).
+- **Kilitlenenler:** eşikler, test verileri ve özetleri, çıkarılan 17 istek, `heldout` tür listesi ve bileşimi, birincil iddia (B2), tekrar sayıları, üretim ortamı, puanlama ve karar kodu.
+- **Kilit anında görülmüş sonuçlar:** yalnızca A0 (Qwen3.5-2B): IFEval-TR birincil 157/333 = 0,471; CETVEL (Mac) 0,589; denetim uyumu 136/140. Hiçbir eğitilmiş model sonucu yok.
+- **Sıradaki:** Aşama 3 (eğitim, `dev` ve `heldout` setleri; ödül kodu).
+
