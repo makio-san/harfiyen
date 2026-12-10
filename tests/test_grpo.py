@@ -49,3 +49,17 @@ def test_reward_trend_needs_enough_steps():
     log = [{"reward_mean": 0.4}] * 20 + [{"reward_mean": 0.6}] * 20
     t = reward_trend(log, window=20)
     assert t["enough"] and t["first"] == 0.4 and t["last"] == 0.6 and t["gain"] == 0.2
+
+
+def test_pilot_report_compares_first_and_last_steps():
+    from harfiyen.grpo import pilot_report
+
+    row = lambda r, t, g: {"step": 1, "reward_mean": r, "reward_full": r / 2, "truncated": t, "mean_tokens": 100.0, "informative_groups": 0.5, "guards": g}  # noqa: E731
+    log = [row(0.4, 0.2, {"loop": 1})] * 20 + [row(0.6, 0.1, {})] * 20 + [{"phase": "sft", "step": 1, "loss": 1.0}]
+    rep = pilot_report(log, window=20)
+    assert rep["n_steps"] == 40
+    assert rep["reward_mean"] == {"first": 0.4, "last": 0.6}
+    assert rep["truncated"] == {"first": 0.2, "last": 0.1}
+    assert rep["guards"] == {"first": {"loop": 20}, "last": {}}
+    assert rep["trend"]["gain"] == 0.2
+    assert pilot_report([]) == {"n_steps": 0}
