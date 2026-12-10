@@ -25,17 +25,19 @@ def decide(event: dict, project_dir: str | None) -> tuple[int, str]:
         if event.get("tool_name") in WRITING_TOOLS:
             return 2, "kanca: yazma aracında dosya yolu bulunamadı; engelliyorum"
         return 0, ""
-    root = Path(project_dir or event.get("cwd") or ".").resolve()
-    target = Path(raw)
-    if not target.is_absolute():
-        target = root / target
-    target = target.resolve()
-    try:
-        rel = target.relative_to(root).as_posix()
-    except ValueError:
-        rel = None
-    if rel is not None and (rel in ALLOWED_FILES or rel.startswith(ALLOWED_DIRS)):
-        return 0, ""
+    # Oturum başka klasörden taşınmışsa CLAUDE_PROJECT_DIR eski klasörü gösterebilir;
+    # bu yüzden kancanın kendi deposunun kökü de geçerli sayılır.
+    roots = [Path(project_dir or event.get("cwd") or ".").resolve(), Path(__file__).resolve().parents[2]]
+    for root in roots:
+        target = Path(raw)
+        if not target.is_absolute():
+            target = root / target
+        try:
+            rel = target.resolve().relative_to(root).as_posix()
+        except ValueError:
+            continue
+        if rel in ALLOWED_FILES or rel.startswith(ALLOWED_DIRS):
+            return 0, ""
     return 2, f"basari-denetcisi yalnızca docs/ilerleme.md ve results/ altına yazabilir; engellendi: {raw}"
 
 
