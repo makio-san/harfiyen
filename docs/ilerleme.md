@@ -605,3 +605,4 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 - Karar kodu yalnızca eklemeyle değişti; A0 denetimi 136/140 aynı. Testler: 219 geçti.
 - Pilot (Kaggle, sürüm 3) bu sırada GPU sırasında bekliyordu.
 
+- Pilot: sürüm 3 bir saatten uzun sırada bekledi (kota 3/30 saat, hata yok); iptal edildi, aynı defter sürüm 4 olarak yeniden gönderildi ve hemen başladı.
