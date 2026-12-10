@@ -135,34 +135,40 @@ def main() -> int:
 
     meta_path = run / "meta.json"
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+    env = {
+        "code_commit": code_commit(),
+        "model": args.model,
+        "model_revision": revision,
+        "seed": None,
+        "decoding": "greedy",
+        "repetition_penalty": args.repetition_penalty,
+        "enable_thinking": False,
+        "max_new_tokens": args.max_new_tokens,
+        "device": device,
+        "dtype": str(dtype),
+        "batch_size": args.batch_size,
+        "torch": torch.__version__,
+        "transformers": transformers.__version__,
+    }
     tests = meta.get("tests", {})
     prev = tests.get(args.test, {})
     tests[args.test] = {
+        **env,
         "data_sha256": data_digest,
         "n_responses": len(load_done(out_path)),
         "truncated": prev.get("truncated", 0) + truncated,
     }
     meta["tests"] = tests
-    meta.update(
-        {
-            "condition": args.condition,
-            "code_commit": code_commit(),
-            "model": args.model,
-            "model_revision": revision,
-            "seed": None,
-            "decoding": "greedy",
-            "repetition_penalty": args.repetition_penalty,
-            "enable_thinking": False,
-            "max_new_tokens": args.max_new_tokens,
-            "device": device,
-            "dtype": str(dtype),
-            "batch_size": args.batch_size,
-            "torch": torch.__version__,
-            "transformers": transformers.__version__,
-            "n_responses": tests.get("ifeval_tr", {}).get("n_responses", meta.get("n_responses", 0)),
-            "truncated_this_session": meta.get("truncated_this_session", 0) + (truncated if args.test == "ifeval_tr" else 0),
-        }
-    )
+    # Koşunun üst düzey bilgisi ilk testle (ya da ifeval_tr ile) yazılır; sonraki testler onu ezmez.
+    if args.test == "ifeval_tr" or "condition" not in meta:
+        meta.update(
+            {
+                "condition": args.condition,
+                **env,
+                "n_responses": tests[args.test]["n_responses"],
+                "truncated_this_session": meta.get("truncated_this_session", 0) + truncated,
+            }
+        )
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"bitti ({args.test}): {tests[args.test]['n_responses']} cevap, bu oturumda {truncated} kesildi", file=sys.stderr)
     return 0
