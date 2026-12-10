@@ -465,3 +465,11 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 - 5 eğitilmiş koşul × 2 kazanç eşiği = 10 karşılaştırma için çoklu karşılaştırma düzeltmesi yok. Yalnızca kayda geçer: ≥5 puan ve üç tekrar şartları bunu kısmen dengeliyor.
 - Denetçilerin üçü de aynı aileden (önceki denetimlerden süren risk).
 
+## 2026-12-10: Kusurlu istekler için ikinci, bağımsız tarama (ana oturum)
+
+- **Neden:** ilk tarama tek geçişti ve tek model ailesinin tek modeliyle yapılmıştı; kilitten sonra çıkarma listesi donacak.
+- **Nasıl:** birincil 333 isteğin hepsi, ilk taramadakinden farklı bir modelle (`claude-opus-5-5`; ilk tarama `claude-fable-5-2`) ve farklı parça sınırlarıyla (3 × 111 istek) yeniden okundu. Soru tek: isteğe harfiyen uyan bir cevap, kural istekten farklı olduğu için "uymadı" sayılabilir mi?
+- **Sonuç:** **yeni kusur bulunmadı** (0 bulgu, 333 istek). Okuyucuların not ettiği ve kurala göre kalan durumlar ilk taramadakilerle aynı: 2549 (kural daha gevşek), 1518 (baştaki boşluk), büyük/küçük harf farkları.
+- **Kodla denenen risk:** tamamı büyük harfli cevapta Türkçe anahtar kelime eşleşmesi. `check` ile denendi: "KISITLAMA" `kısıtlama` ile, "ŞANZIMAN" `şanzıman` ile eşleşiyor; "İ" harfleri `i` olarak sayılıyor. Sorun yok.
+- **Sınır:** iki tarama da model okumasıdır, insan taraması değil. Çıkarma listesi 17 istekte kaldı; birincil küme 333.
+
