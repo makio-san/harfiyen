@@ -597,3 +597,11 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 - **Pilot planı:** `notebooks/kaggle_pilot.ipynb`: 0.8B A0 `dev`, B2 150 adım (tohum 0), eğitilmiş modelin `dev` cevapları. Yalnızca `dev`.
 - **Kanca:** denetçinin yazma kancası artık kendi deposunun kökünü de kabul ediyor (taşınan oturumda `docs/ilerleme.md` engelleniyordu).
 
+## 2026-12-10: Kilitten sonraya kalan erişim denetimleri yazıldı (ana oturum)
+
+- `gates compare`: üretim ortamı uyarısı (ölçütteki ortamdan ya da koşular arasında fark). Yalnızca uyarı.
+- `diagnostics` ve `audit`: son ölçüm testinde eğitilmiş koşu için `--final` + kilit; erişim günlüğe yazılır.
+- `grpo`: eğitim günlüğü özeti (`python -m harfiyen.grpo <koşu>`): ilk ve son 20 adımın ödülü, kesilme oranı, korumalar.
+- Karar kodu yalnızca eklemeyle değişti; A0 denetimi 136/140 aynı. Testler: 219 geçti.
+- Pilot (Kaggle, sürüm 3) bu sırada GPU sırasında bekliyordu.
+
