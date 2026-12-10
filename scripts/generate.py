@@ -13,6 +13,7 @@ meta.json yazar (koşul, model, sürüm, ayarlar, kesilen cevap sayısı).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
@@ -55,7 +56,8 @@ def main() -> int:
     p.add_argument("--condition", default="A0")
     p.add_argument("--data", default=str(ROOT / "data" / "ifeval_tr.jsonl"))
     p.add_argument("--limit", type=int, default=None, help="yalnızca ilk N istek (deneme için)")
-    p.add_argument("--batch-size", type=int, default=4)
+    p.add_argument("--test", default="ifeval_tr", help="test adı; cevaplar <run>/<test>.responses.jsonl olur")
+    p.add_argument("--batch-size", type=int, default=8)
     p.add_argument("--max-new-tokens", type=int, default=1024)
     p.add_argument("--repetition-penalty", type=float, default=1.1)
     p.add_argument("--device", default="auto", choices=["auto", "mps", "cpu", "cuda"])
@@ -70,13 +72,14 @@ def main() -> int:
     if device == "auto":
         device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
     if args.dtype == "auto":
-        dtype = torch.bfloat16 if device in ("cuda", "mps") else torch.float32
+        dtype = torch.bfloat16 if device == "mps" else torch.float32  # cuda: float32 (ölçütlerdeki üretim ortamı)
     else:
         dtype = getattr(torch, args.dtype)
 
     run = Path(args.run)
     run.mkdir(parents=True, exist_ok=True)
-    out_path = run / "ifeval_tr.responses.jsonl"
+    out_path = run / f"{args.test}.responses.jsonl"
+    data_digest = hashlib.sha256(Path(args.data).read_bytes()).hexdigest()
 
     rows = load_rows(args.data)
     if args.limit:
@@ -132,6 +135,14 @@ def main() -> int:
 
     meta_path = run / "meta.json"
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+    tests = meta.get("tests", {})
+    prev = tests.get(args.test, {})
+    tests[args.test] = {
+        "data_sha256": data_digest,
+        "n_responses": len(load_done(out_path)),
+        "truncated": prev.get("truncated", 0) + truncated,
+    }
+    meta["tests"] = tests
     meta.update(
         {
             "condition": args.condition,
@@ -148,12 +159,12 @@ def main() -> int:
             "batch_size": args.batch_size,
             "torch": torch.__version__,
             "transformers": transformers.__version__,
-            "n_responses": len(load_done(out_path)),
-            "truncated_this_session": meta.get("truncated_this_session", 0) + truncated,
+            "n_responses": tests.get("ifeval_tr", {}).get("n_responses", meta.get("n_responses", 0)),
+            "truncated_this_session": meta.get("truncated_this_session", 0) + (truncated if args.test == "ifeval_tr" else 0),
         }
     )
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"bitti: {meta['n_responses']} cevap, bu oturumda {truncated} kesildi", file=sys.stderr)
+    print(f"bitti ({args.test}): {tests[args.test]['n_responses']} cevap, bu oturumda {truncated} kesildi", file=sys.stderr)
     return 0
 
 
