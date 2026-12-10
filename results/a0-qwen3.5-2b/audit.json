@@ -22,12 +22,12 @@
       "code": true
     },
     {
-      "key": "1893",
-      "id": "startend:end_checker",
+      "key": "1601",
+      "id": "detectable_format:number_highlighted_sections",
       "human": false,
       "code": true
     }
   ],
   "seed": 0,
-  "labeler": "131 kural: iki bağımsız kör model denetçi (claude-fable-5-2, claude-opus-5-5) aynı kararda (128'inde ikisi de emin; 3'ü sonradan çıkarılan 5029 ve 2078 isteklerinde); 8 emin olunmayan kural: üçüncü kör denetçiyle (claude-sonnet-5-5) üçte iki çoğunluk; 1 kural (1128): insan"
+  "labeler": "131 kural: iki bağımsız kör model denetçi (claude-fable-5-2, claude-opus-5-5) aynı kararda; 3 emin olunmayan kural (1203, 1644, 5037): üçüncü kör denetçiyle (claude-sonnet-5-5) oybirliği; 6 kural (1128, 1220#2, 1367, 1466, 1893, 1601): insan"
 }
