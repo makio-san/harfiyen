@@ -606,3 +606,4 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 - Pilot (Kaggle, sürüm 3) bu sırada GPU sırasında bekliyordu.
 
 - Pilot: sürüm 3 bir saatten uzun sırada bekledi (kota 3/30 saat, hata yok); iptal edildi, aynı defter sürüm 4 olarak yeniden gönderildi ve hemen başladı.
+- Pilot sürüm 4: taban cevapları üretildi (0.8B A0, dev 0.337), eğitim başlamadan hata verdi: Kaggle imajındaki torchao 0.10.0, peft ile uyumsuz (ImportError). Defter düzeltildi (torchao kaldırılır, peft 0.22.0 sabitlenir, LoRA baştan denenir, eğitim bitmezse durur); sürüm 5 gönderildi.
