@@ -41,7 +41,8 @@ def guards(row: Mapping, response: str, *, truncated: bool = False) -> list[str]
             if len(ops.words(rest)) < REPEAT_MIN_WORDS:
                 hit.append("repeat_without_answer")
         elif rule_id == "startend:quotation":
-            if any(ch in QUOTES for ch in text[1:-1]):
+            wrapped = len(text) > 1 and text[0] in QUOTES and text[-1] in QUOTES
+            if wrapped and any(ch in QUOTES for ch in text[1:-1]):
                 hit.append("inner_quote")
         elif rule_id == "startend:end_checker":
             if not text.endswith(kw["end_phrase"].strip()):

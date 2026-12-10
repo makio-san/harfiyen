@@ -69,6 +69,10 @@ def test_quotation_with_inner_quotes_gets_no_reward():
     assert reward(r, '"Çay demlemek sabır ister."') == 1.0
     leak = '"Başlık"\n\nGiriş cümlesi.\n\n"Gövde."'
     assert guards(r, leak) == ["inner_quote"] and reward(r, leak) == 0.0
+    # Tırnakla sarılmamış cevapta koruma çalışmaz; öbür kuralların kısmi ödülü kalır.
+    mixed = row(QUOTE, NO_COMMA)
+    assert guards(mixed, 'Bu yazıda "podcast" kelimesi geçiyor.') == []
+    assert reward(mixed, 'Bu yazıda "podcast" kelimesi geçiyor.', scheme="B2") == 0.5
 
 
 def test_anything_after_the_end_phrase_gets_no_reward():
