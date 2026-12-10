@@ -70,3 +70,11 @@ def test_agent_hook_command_works_through_a_shell_from_the_project_root():
     assert blocked.returncode == 2, blocked.stderr
     allowed = run("docs/ilerleme.md")
     assert allowed.returncode == 0, allowed.stderr
+
+
+def test_repo_root_counts_when_the_project_dir_points_elsewhere(tmp_path):
+    # Taşınmış oturum: CLAUDE_PROJECT_DIR eski klasörü gösterir, dosyalar bu depodadır.
+    assert _run(tmp_path, {"file_path": str(ROOT / "docs" / "ilerleme.md")}).returncode == 0
+    assert _run(tmp_path, {"file_path": str(ROOT / "results" / "x" / "audit.json")}).returncode == 0
+    assert _run(tmp_path, {"file_path": str(ROOT / "config" / "gates.json")}).returncode == 2
+    assert _run(tmp_path, {"file_path": str(ROOT / "docs" / "basari-olcutleri.md")}).returncode == 2
