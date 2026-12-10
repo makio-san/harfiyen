@@ -528,3 +528,32 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 - **Testler:** 208 geçti (23 yeni).
 - **Eksik:** `heldout` ve `dev` için A0 ölçümü (GPU gerekir; Kaggle). Bu yapılmadan Aşama 3 kapanmaz ve eğitim başlamaz.
 
+## 2026-12-10: Aşama 3 denetimi, veri setleri ve ödül kodu (denetçi)
+
+- **Aşama:** 3 (ölçütler v1, kilitli; `locked_commit` a33a08c). Model ölçümü yapılmadı; son ölçüm testinde puanlama çalıştırılmadı, erişim günlüğüne kayıt düşülmedi.
+- **Testler:** 208 geçti (`pytest -q -p no:cacheprovider`).
+- **Kilit:** `git diff c2b32ea..HEAD` içinde `constraints.py`, `ifeval_tr.py`, `trtext.py`, `stats.py`, `gates.py`, `audit.py`, `scripts/`, `data/` değişmemiş. `config/gates.json` farkı yalnızca `data_sha256.heldout`, `data_sha256.dev` ve `free_point_baselines.heldout` / `dev` (değişmez kural 1'deki istisna). Eşikler, `exclude_keys`, `heldout.rule_types` aynı. Kilit ihlali yok.
+- **Yeniden üretim:** `python -m harfiyen.synth --out <geçici>` üç dosyayı bayt bayt aynı verdi (heldout a9a2c615..., dev a933b0c4..., train 0afeb044...).
+- **heldout bileşimi:** 600 istek, 300 tek + 300 çift kurallı, 6 türün her biri 150 kural, 15 çiftin her biri 20, tohum 0; heldout dışı tür 0. `train` ve `dev` içinde heldout türü 0. Temel görev örtüşmesi setler arasında 0; konu örtüşmesi 0; IFEval-TR ile aynı istek 0.
+- **Sahte cevap tabanları (yeniden hesap, `constraints.check`):** heldout 47/600 = 0,078 ve 134/600 = 0,223; dev 21/300 = 0,070 ve 55/300 = 0,183. Config ile aynı.
+- **Bulgular (engel değil, A0'dan önce karar gerekir):**
+  - Sağlanamayan istekler: `dev` 1 (dev-00227: "isteği aynen tekrar et" + "1. paragraf 'ayrıca' ile başlasın"); `train` 10 (9 aynı kalıp, tr-02300: 4 paragraf + "4 cümleden az").
+  - Yazılı olarak çelişen ama kontrol kodunca geçilebilen: büyük/küçük harf kuralı + "aynen tekrar et" (`train` 63, `dev` 3).
+  - heldout'ta 60 istekte madde örneği ile sonraki kuralın cümlesi aynı satırda ("* İkinci madde Cevabında ..."). Kural ile kod uyuşuyor; okunurluk kusuru.
+  - heldout'ta belirsiz bileşim: "sonuna not ekle" + "tam n paragraf, *** ile ayır" (20 istek); not *** ile ayrılırsa fazladan paragraf sayılır.
+  - `reward.py` iç tırnak koruması tırnakla sarılmamış cevapta da tetikleniyor (belge "ilk ve son tırnağın arasında" diyor); B2/B3'te öbür kuralların kısmi ödülü 0'lanıyor. Bitiş koruması büyük/küçük harfe duyarlı (kontrol kodu değil); eğitim setinde bitiş kuralı olmadığı için şimdilik etkisiz. Cevapsız tekrar için "en az 5 kelime" eşiği belgede yazılı değil.
+  - `scripts/generate.py` heldout için hazır değil: çıktı adı sabit `ifeval_tr.responses.jsonl`; varsayılan paket boyutu 4 ve cuda'da bfloat16 (ölçüt: 8 ve float32). Puanlayıcı `--test heldout --data datasets/heldout.jsonl --run ...` ile hazır.
+- **Eksik:** heldout ve dev A0 ölçümü. Aşama 3 çıkış koşulu karşılanmadı.
+- **Önerilen karar:** kilit ve veri tanımı açısından GEÇ; Aşama 3 çıkışı DUR (A0 yok). heldout ve dev'deki düzeltmeler yapılacaksa A0 ölçülmeden önce, gerekçesiyle yapılmalı.
+- **Not:** giriş denetçinin raporundan ana oturumca eklendi (yazma kancası engelledi).
+
+## 2026-12-10: Denetimin bulduğu veri ve ödül kusurları düzeltildi (ana oturum)
+
+- **Üretici:** sağlanamayan ve kelimesi kelimesine çelişen bileşimler artık üretilmiyor; madde örneği her zaman isteğin sonunda; "not + paragraf sayısı" isteklerine notun son paragrafın içinde olacağı yazıldı; vurgu cümlesinde "bölüm" yerine "ifade"; "artılar ve eksiler" yazı türü değiştirildi.
+- **Setler yeniden üretildi** (hiçbir model bu setlerde ölçülmeden): `heldout` `c37a60c7...`, `dev` `1482f166...`, `train` `3b50713a...`. Denetimin saydığı üç hata türü yeniden sayıldı: `dev` ve `train`'de 0; yapışık madde 0. `heldout` bileşimi aynı. `train`'de tür başına 388-391 kural.
+- **Sahte cevap tabanları:** `heldout` 0,078 ve 0,232; `dev` 0,053 ve 0,177. Config güncellendi.
+- **Ödül:** iç tırnak koruması yalnızca tırnakla sarılı cevapta çalışıyor (test eklendi).
+- **Üretim betiği:** `scripts/generate.py` `--test` alıyor (cevaplar `<test>.responses.jsonl`), veri özetini `meta.json`'a yazıyor; varsayılanlar ölçütteki ortamla aynı (paket 8, cuda'da float32).
+- **Testler:** 208 geçti.
+- **Eksik:** `heldout` ve `dev` A0 ölçümü (Kaggle).
+
