@@ -273,7 +273,7 @@ def test_status_lists_runs_and_lock(tmp_path):
 
 def test_default_criteria_file_matches_the_written_criteria():
     c = load_criteria()
-    assert c["locked"] is False and c["version"].startswith("v0")
+    assert c["locked"] is True and c["version"] == "v1" and len(c["locked_commit"]) == 40
     assert c["models"] == {"pilot": "Qwen/Qwen3.5-0.8B", "main": "Qwen/Qwen3.5-2B"}
     assert c["exclude_keys"]["ifeval_tr"] == ["1012", "1174", "1287", "1879", "2078", "2180", "2395", "3691", "5026", "5029", "5053", "5055", "5056", "5057", "5078", "5101", "5116"]
     assert c["data_sha256"]["ifeval_tr"].startswith("fb267a55")
