@@ -18,7 +18,9 @@
     "ifeval_tr": "fb267a55849d596038e3bf4998f6d52161ed5e63beca00c161f83dcf0cb5e8e5",
     "cetvel/exams_tr": "e6ab4756bcd77c28d63ed3cbcb952926d3cb31eb39a0002251a33eaa47fa0232",
     "cetvel/belebele_tr": "762537ba3a0c53a0041fe7231502a63b2a1e8c10b792941ed8d7d7e9ddf5b19f",
-    "cetvel/xcopa_tr": "86c1d7404f3d7954f37c800ed04e522984cc97da271e620f8a63589aca3bb1a1"
+    "cetvel/xcopa_tr": "86c1d7404f3d7954f37c800ed04e522984cc97da271e620f8a63589aca3bb1a1",
+    "heldout": "a9a2c61584bf805c9e135d04d6d34968edc31c295539e9e7cf25ba89c7e4348c",
+    "dev": "a933b0c4e953bd5d79aeac5034b5d0d66f5fc59f7069c773adc516d939e96d04"
   },
   "exclude_keys": {
     "ifeval_tr": ["1012", "1174", "1287", "1879", "2078", "2180", "2395", "3691", "5026", "5029", "5053", "5055", "5056", "5057", "5078", "5101", "5116"]
@@ -42,7 +44,9 @@
   "seeds_per_condition": {"A1": 3, "B2": 3, "B1": 1, "B3": 1, "C1": 1},
   "final_only_tests": ["ifeval_tr", "heldout"],
   "free_point_baselines": {
-    "ifeval_tr": {"short": 0.111, "echo": 0.282, "n_prompts": 333}
+    "ifeval_tr": {"short": 0.111, "echo": 0.282, "n_prompts": 333},
+    "heldout": {"short": 0.078, "echo": 0.223, "n_prompts": 600},
+    "dev": {"short": 0.070, "echo": 0.183, "n_prompts": 300}
   },
   "free_point_margin": 0.10,
   "degradation_margin": 0.02,
