@@ -27,7 +27,7 @@ Proje kökünde çalış. Python: `.venv/bin/python`, paket yolu: `PYTHONPATH=sr
 
 - Durum: `PYTHONPATH=src .venv/bin/python -m harfiyen.gates status`
 - Testler: `.venv/bin/python -m pytest -q -p no:cacheprovider`
-- Taban puanlaması (A0): `PYTHONPATH=src .venv/bin/python -m harfiyen.ifeval_tr --responses <cevaplar.jsonl> --run results/<koşu>`. Rapor `results/<koşu>/ifeval_tr.report.json` olarak yazılır; çıktıda hem 350 isteklik hem 347 isteklik (birincil) skor vardır.
+- Taban puanlaması (A0): `PYTHONPATH=src .venv/bin/python -m harfiyen.ifeval_tr --responses <cevaplar.jsonl> --run results/<koşu>`. Rapor `results/<koşu>/ifeval_tr.report.json` olarak yazılır; çıktıda hem 350 isteklik hem 333 isteklik (birincil) skor vardır.
 - Ara karşılaştırma (yalnızca `dev`): `PYTHONPATH=src .venv/bin/python -m harfiyen.gates compare --test dev --base results/<A0 koşusu> --trained results/<koşu> ...`
 - Son ölçüm (yalnızca Aşama 6'da ve ölçütler kilitliyken): puanlama ve karşılaştırma `--final` ile. Kod, eğitilmiş koşuları bundan önce IFEval-TR'de puanlamayı ve karşılaştırmayı reddeder.
 - Veri denetimi: `.venv/bin/python scripts/audit_ifeval_tr.py`

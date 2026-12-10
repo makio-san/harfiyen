@@ -4,7 +4,7 @@ Türkçe talimat takibi için doğrulanabilir ödülle eğitim. Küçük bir dil
 
 *Alt başlık: küçük dil modellerinde Türkçe talimat takibi için doğrulanabilir ödüllü pekiştirmeli öğrenme.*
 
-**Durum (Hafta 1):** kural kontrol kodu ve IFEval-TR puanlayıcısı hazır. Henüz hiçbir model eğitilmedi ya da ölçülmedi.
+**Durum (2026-12-10):** kontrol kodu, puanlayıcı ve başarı ölçütleri hazır. Eğitimsiz taban model ölçüldü (IFEval-TR birincil 333 istekte 0,471; CETVEL alt kümesi 0,589). Henüz hiçbir model eğitilmedi.
 
 ## İçindekiler
 
@@ -17,7 +17,7 @@ Türkçe talimat takibi için doğrulanabilir ödülle eğitim. Küçük bir dil
 | `scripts/fetch_ifeval_tr.py` | Veriyi indirir (`data/` altına, depoya girmez) |
 | `scripts/audit_ifeval_tr.py` | Kural argümanları istek metniyle tutarlı mı? |
 | `src/harfiyen/gates.py` | Başarı eşiklerinin denetimi: son ölçüm testine kilitsiz bakmayı engeller, her bakışı kaydeder |
-| `config/gates.json`, `docs/basari-olcutleri.md` | Başarı ölçütleri (makine ve insan için; şu an v0 taslak) |
+| `config/gates.json`, `docs/basari-olcutleri.md` | Başarı ölçütleri (makine ve insan için) |
 | `docs/ilerleme.md` | Aşama aşama ilerleme günlüğü |
 | `.claude/agents/basari-denetcisi.md` | Opus 5.5 ile çalışan başarı denetçisi agent'ı |
 | `scripts/hooks/denetci_yazma_siniri.py` | Denetçinin yalnızca günlüğe ve `results/` altına yazabilmesini sağlayan kanca |
@@ -78,7 +78,7 @@ Son ölçüm testleri (`ifeval_tr`, `heldout`) eğitilmiş modellerle yalnızca 
   
   Sonuçları bu on yedisi dahil ve hariç raporlamak gerekir.
 - **Tekrar eden dört anahtar.** `1220`, `1287`, `5050` ve `5084` anahtarları veri setinde ikişer farklı istekte kullanılmış. Yükleyici ikincileri `1220#2` gibi adlandırır; ayırmazsak bir isteğe diğerinin cevabı puanlanır.
-- **Taban değerler.** Her isteğe "Merhaba dünya." yazan sahte cevap istek düzeyinde strict ≈ %11, isteği aynen yansıtan sahte cevap ≈ %27 alıyor. Eğitilmiş bir modelin skoru bu tabanlarla birlikte okunmalı.
+- **Taban değerler.** Her isteğe "Merhaba dünya." yazan sahte cevap birincil 333 istekte istek düzeyinde strict %11,1, isteği aynen yansıtan sahte cevap %28,2 alıyor. Eğitilmiş bir modelin skoru bu tabanlarla birlikte okunmalı.
 - **Sayım farkı.** 350 gerçek Türkçe istek metninde `naive` kelime sayımı 87 istekte, cümle sayımı 53 istekte `tr` modundan farklı çıkıyor.
 - Anahtar kelime kuralları yüzey biçimine bakar; ekli biçimleri ("işler" → "iş") tanımaz.
 - `change_case:turkish_*` yalnızca büyük/küçük harfe bakar; dil kontrolü henüz yok.
