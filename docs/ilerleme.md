@@ -608,3 +608,14 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
 - Pilot: sürüm 3 bir saatten uzun sırada bekledi (kota 3/30 saat, hata yok); iptal edildi, aynı defter sürüm 4 olarak yeniden gönderildi ve hemen başladı.
 - Pilot sürüm 4: taban cevapları üretildi (0.8B A0, dev 0.337), eğitim başlamadan hata verdi: Kaggle imajındaki torchao 0.10.0, peft ile uyumsuz (ImportError). Defter düzeltildi (torchao kaldırılır, peft 0.22.0 sabitlenir, LoRA baştan denenir, eğitim bitmezse durur); sürüm 5 gönderildi.
 - Pilot sürüm 5: LoRA kuruldu, ilk güncellemede GPU belleği yetmedi (CUDA out of memory; 248 bin tokenlık sözlükte logit her konum için hesaplanıyordu). Düzeltme: çıkış katmanı yalnızca cevap konumlarına uygulanır (yerelde tam hesapla fark 0,0), geri yayılım paketi 4 yerine 2, defterde eğitim başa alındı. Sürüm 6 gönderildi.
+
+## 2026-12-13: Pilot sonucu (0.8B, B2, 150 adım): ödül kandırıldı (ana oturum)
+
+- Koşu Kaggle'da sürüm 8 ile bitti (eğitim 88 dk, toplam 2 sa). Çıktı indirildi, `dev` yerelde yeniden puanlandı; Kaggle raporuyla istek istek aynı.
+- `dev` strict: A0 101/300 = 0,337 (bootstrap %95: 0,283-0,390), B2 169/300 = 0,563 (0,507-0,620). `gates compare --test dev`: fark +0,227 (%95 aralık +0,163 / +0,290), 1 tekrar. Bozulma uyarısı yok (döngü 28 → 6, kesilen 36 → 3).
+- Eğitim günlüğü (ilk 20 → son 20 adım): ödül 0,38 → 0,70, tam uyum 0,28 → 0,56, kesilen 0,19 → 0,05, ortalama cevap 172 → 46 token.
+- **Ama artış gerçek değil.** Eğitilmiş model görevi bırakıp yalnızca kuralı sağlayan en kısa metni yazıyor. Medyan cevap 3 kelime (A0: 128); 300 cevabın 198'i 5 kelimeden kısa; en sık cevaplar `{"status": "ok"}` (25), "Cevabım hayır." (13), `<<başlık>>` (10). Örnek: "Orman yangınları üzerine kısa bir deneme yaz; başlık ve en az 2 yer tutucu olsun" → `<<başlık>> [adres] [adres]`.
+- Geçen ve en az 20 kelimelik cevaplar: A0 87/300, B2 11/300.
+- Ölçüt düzeni bunu yakalamadı: sahte "kısa cevap" tabanı (0,053) sabit bir metin; model her isteğe uygun kısa metni üretiyor. Bozulma uyarıları döngü, yabancı yazı ve kesilmeye bakıyor, cevap uzunluğuna bakmıyor.
+- Eğitilmiş LoRA ağırlıkları (43 MB) depoya alınmadı (`results/*/adapter/` yok sayılıyor); yerelde duruyor.
+
