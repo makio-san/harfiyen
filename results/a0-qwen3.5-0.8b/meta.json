@@ -1,0 +1,39 @@
+{
+  "tests": {
+    "dev": {
+      "code_commit": "65f2a14d482bf8df9895d1e5acb7758a3a92fe9b",
+      "model": "Qwen/Qwen3.5-0.8B",
+      "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+      "seed": null,
+      "decoding": "greedy",
+      "repetition_penalty": 1.1,
+      "enable_thinking": false,
+      "max_new_tokens": 1024,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "batch_size": 8,
+      "torch": "2.11.0+cu130",
+      "transformers": "5.24.1",
+      "data_sha256": "1482f166e394d3aa5675e92a7fdb46f2a58592781551ef68fdd4a78d6f4f9431",
+      "adapter": null,
+      "n_responses": 300,
+      "truncated": 36
+    }
+  },
+  "condition": "A0",
+  "code_commit": "65f2a14d482bf8df9895d1e5acb7758a3a92fe9b",
+  "model": "Qwen/Qwen3.5-0.8B",
+  "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "seed": null,
+  "decoding": "greedy",
+  "repetition_penalty": 1.1,
+  "enable_thinking": false,
+  "max_new_tokens": 1024,
+  "device": "cuda",
+  "dtype": "torch.float32",
+  "batch_size": 8,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.24.1",
+  "n_responses": 300,
+  "truncated_this_session": 36
+}
