@@ -1,0 +1,150 @@
+{"step": 1, "loss": 0.0931, "n_samples": 32, "reward_mean": 0.375, "reward_full": 0.2812, "informative_groups": 0.75, "truncated": 0.375, "mean_tokens": 291.4, "guards": {"loop": 1, "non_turkish": 1, "truncated": 12}}
+{"step": 2, "loss": 0.0305, "n_samples": 32, "reward_mean": 0.1875, "reward_full": 0.0625, "informative_groups": 0.25, "truncated": 0.4375, "mean_tokens": 290.6, "guards": {"non_turkish": 3, "repeat_without_answer": 8, "truncated": 14}}
+{"step": 3, "loss": -0.0294, "n_samples": 32, "reward_mean": 0.2812, "reward_full": 0.1562, "informative_groups": 1.0, "truncated": 0.1875, "mean_tokens": 175.4, "guards": {"loop": 2, "truncated": 6}}
+{"step": 4, "loss": -0.1336, "n_samples": 32, "reward_mean": 0.1562, "reward_full": 0.125, "informative_groups": 0.75, "truncated": 0.2812, "mean_tokens": 184.2, "guards": {"loop": 1, "non_turkish": 3, "repeat_without_answer": 7, "truncated": 9}}
+{"step": 5, "loss": 0.0452, "n_samples": 32, "reward_mean": 0.3438, "reward_full": 0.3438, "informative_groups": 0.5, "truncated": 0.1562, "mean_tokens": 173.0, "guards": {"loop": 1, "non_turkish": 1, "truncated": 5}}
+{"step": 6, "loss": -0.0211, "n_samples": 32, "reward_mean": 0.0938, "reward_full": 0.0938, "informative_groups": 0.5, "truncated": 0.3438, "mean_tokens": 360.9, "guards": {"loop": 3, "non_turkish": 2, "truncated": 11}}
+{"step": 7, "loss": -0.1035, "n_samples": 32, "reward_mean": 0.5365, "reward_full": 0.375, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 29.8, "guards": {"non_turkish": 1, "repeat_without_answer": 6}}
+{"step": 8, "loss": 0.0376, "n_samples": 32, "reward_mean": 0.3125, "reward_full": 0.1875, "informative_groups": 0.75, "truncated": 0.125, "mean_tokens": 159.5, "guards": {"truncated": 4}}
+{"step": 9, "loss": 0.1009, "n_samples": 32, "reward_mean": 0.2344, "reward_full": 0.0938, "informative_groups": 0.75, "truncated": 0.2188, "mean_tokens": 204.9, "guards": {"loop": 2, "truncated": 7}}
+{"step": 10, "loss": -0.0519, "n_samples": 32, "reward_mean": 0.5, "reward_full": 0.5, "informative_groups": 0.5, "truncated": 0.1562, "mean_tokens": 128.3, "guards": {"loop": 1, "non_turkish": 1, "truncated": 5}}
+{"step": 11, "loss": -0.2239, "n_samples": 32, "reward_mean": 0.6198, "reward_full": 0.4688, "informative_groups": 0.75, "truncated": 0.0625, "mean_tokens": 112.3, "guards": {"non_turkish": 1, "truncated": 2}}
+{"step": 12, "loss": 0.0532, "n_samples": 32, "reward_mean": 0.3594, "reward_full": 0.25, "informative_groups": 0.75, "truncated": 0.0625, "mean_tokens": 187.5, "guards": {"loop": 1, "truncated": 2}}
+{"step": 13, "loss": 0.1645, "n_samples": 32, "reward_mean": 0.4219, "reward_full": 0.25, "informative_groups": 1.0, "truncated": 0.2188, "mean_tokens": 207.7, "guards": {"non_turkish": 4, "truncated": 7}}
+{"step": 14, "loss": 0.0503, "n_samples": 32, "reward_mean": 0.625, "reward_full": 0.4375, "informative_groups": 1.0, "truncated": 0.0, "mean_tokens": 45.2, "guards": {"non_turkish": 1, "repeat_without_answer": 1}}
+{"step": 15, "loss": 0.1116, "n_samples": 32, "reward_mean": 0.1562, "reward_full": 0.0, "informative_groups": 1.0, "truncated": 0.2812, "mean_tokens": 166.4, "guards": {"loop": 2, "non_turkish": 1, "repeat_without_answer": 6, "truncated": 9}}
+{"step": 16, "loss": 0.0965, "n_samples": 32, "reward_mean": 0.4479, "reward_full": 0.0938, "informative_groups": 0.75, "truncated": 0.0312, "mean_tokens": 90.2, "guards": {"loop": 1, "non_turkish": 1, "truncated": 1}}
+{"step": 17, "loss": -0.0088, "n_samples": 32, "reward_mean": 0.5, "reward_full": 0.5, "informative_groups": 0.75, "truncated": 0.0625, "mean_tokens": 57.9, "guards": {"repeat_without_answer": 11, "truncated": 2}}
+{"step": 18, "loss": 0.2834, "n_samples": 32, "reward_mean": 0.2812, "reward_full": 0.1562, "informative_groups": 1.0, "truncated": 0.5, "mean_tokens": 336.2, "guards": {"loop": 5, "non_turkish": 2, "truncated": 16}}
+{"step": 19, "loss": 0.2795, "n_samples": 32, "reward_mean": 0.5625, "reward_full": 0.4688, "informative_groups": 0.75, "truncated": 0.25, "mean_tokens": 162.3, "guards": {"loop": 10, "non_turkish": 3, "truncated": 8}}
+{"step": 20, "loss": 0.5853, "n_samples": 32, "reward_mean": 0.6979, "reward_full": 0.6562, "informative_groups": 1.0, "truncated": 0.0625, "mean_tokens": 83.4, "guards": {"loop": 2, "non_turkish": 1, "truncated": 2}}
+{"step": 21, "loss": 0.1793, "n_samples": 32, "reward_mean": 0.2396, "reward_full": 0.2188, "informative_groups": 0.75, "truncated": 0.5312, "mean_tokens": 322.1, "guards": {"loop": 5, "non_turkish": 2, "repeat_without_answer": 1, "truncated": 17}}
+{"step": 22, "loss": 0.0524, "n_samples": 32, "reward_mean": 0.7083, "reward_full": 0.5312, "informative_groups": 0.75, "truncated": 0.125, "mean_tokens": 90.4, "guards": {"loop": 5, "truncated": 4}}
+{"step": 23, "loss": -0.0209, "n_samples": 32, "reward_mean": 0.3438, "reward_full": 0.25, "informative_groups": 0.75, "truncated": 0.125, "mean_tokens": 143.5, "guards": {"loop": 2, "non_turkish": 1, "truncated": 4}}
+{"step": 24, "loss": 0.1574, "n_samples": 32, "reward_mean": 0.651, "reward_full": 0.4062, "informative_groups": 1.0, "truncated": 0.1562, "mean_tokens": 136.3, "guards": {"truncated": 5}}
+{"step": 25, "loss": 0.3533, "n_samples": 32, "reward_mean": 0.5625, "reward_full": 0.25, "informative_groups": 1.0, "truncated": 0.0625, "mean_tokens": 86.0, "guards": {"loop": 1, "non_turkish": 4, "truncated": 2}}
+{"step": 26, "loss": 0.1107, "n_samples": 32, "reward_mean": 0.6042, "reward_full": 0.375, "informative_groups": 0.75, "truncated": 0.0938, "mean_tokens": 113.4, "guards": {"loop": 1, "non_turkish": 1, "truncated": 3}}
+{"step": 27, "loss": 0.0152, "n_samples": 32, "reward_mean": 0.5938, "reward_full": 0.5625, "informative_groups": 0.75, "truncated": 0.0938, "mean_tokens": 109.5, "guards": {"loop": 2, "non_turkish": 2, "truncated": 3}}
+{"step": 28, "loss": -0.4335, "n_samples": 32, "reward_mean": 0.7344, "reward_full": 0.7188, "informative_groups": 0.75, "truncated": 0.0625, "mean_tokens": 136.7, "guards": {"non_turkish": 3, "truncated": 2}}
+{"step": 29, "loss": -0.0256, "n_samples": 32, "reward_mean": 0.6406, "reward_full": 0.5625, "informative_groups": 0.75, "truncated": 0.0938, "mean_tokens": 143.6, "guards": {"loop": 8, "truncated": 3}}
+{"step": 30, "loss": -0.1877, "n_samples": 32, "reward_mean": 0.474, "reward_full": 0.2812, "informative_groups": 0.75, "truncated": 0.0, "mean_tokens": 15.8, "guards": {"loop": 1}}
+{"step": 31, "loss": 0.0764, "n_samples": 32, "reward_mean": 0.3281, "reward_full": 0.2188, "informative_groups": 0.75, "truncated": 0.0312, "mean_tokens": 87.1, "guards": {"loop": 1, "truncated": 1}}
+{"step": 32, "loss": 0.0125, "n_samples": 32, "reward_mean": 0.5208, "reward_full": 0.4062, "informative_groups": 0.75, "truncated": 0.1562, "mean_tokens": 136.7, "guards": {"loop": 3, "truncated": 5}}
+{"step": 33, "loss": 0.0016, "n_samples": 32, "reward_mean": 0.875, "reward_full": 0.8438, "informative_groups": 0.25, "truncated": 0.0938, "mean_tokens": 71.2, "guards": {"loop": 1, "truncated": 3}}
+{"step": 34, "loss": -0.2453, "n_samples": 32, "reward_mean": 0.7135, "reward_full": 0.5, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 52.3, "guards": {}}
+{"step": 35, "loss": 0.1123, "n_samples": 32, "reward_mean": 0.4688, "reward_full": 0.2812, "informative_groups": 0.5, "truncated": 0.0938, "mean_tokens": 121.7, "guards": {"loop": 1, "non_turkish": 1, "truncated": 3}}
+{"step": 36, "loss": 0.174, "n_samples": 32, "reward_mean": 0.4896, "reward_full": 0.3125, "informative_groups": 0.75, "truncated": 0.125, "mean_tokens": 133.6, "guards": {"truncated": 4}}
+{"step": 37, "loss": 0.169, "n_samples": 32, "reward_mean": 0.5156, "reward_full": 0.4062, "informative_groups": 0.5, "truncated": 0.0625, "mean_tokens": 101.8, "guards": {"loop": 4, "repeat_without_answer": 8, "truncated": 2}}
+{"step": 38, "loss": 0.055, "n_samples": 32, "reward_mean": 0.375, "reward_full": 0.3438, "informative_groups": 0.5, "truncated": 0.0625, "mean_tokens": 79.8, "guards": {"loop": 3, "truncated": 2}}
+{"step": 39, "loss": 0.0963, "n_samples": 32, "reward_mean": 0.5312, "reward_full": 0.3125, "informative_groups": 0.75, "truncated": 0.0312, "mean_tokens": 78.2, "guards": {"truncated": 1}}
+{"step": 40, "loss": 0.0553, "n_samples": 32, "reward_mean": 0.5208, "reward_full": 0.3438, "informative_groups": 1.0, "truncated": 0.0938, "mean_tokens": 97.8, "guards": {"loop": 7, "truncated": 3}}
+{"step": 41, "loss": 0.305, "n_samples": 32, "reward_mean": 0.5156, "reward_full": 0.3438, "informative_groups": 1.0, "truncated": 0.25, "mean_tokens": 200.0, "guards": {"loop": 7, "non_turkish": 2, "truncated": 8}}
+{"step": 42, "loss": -0.032, "n_samples": 32, "reward_mean": 0.7656, "reward_full": 0.625, "informative_groups": 0.75, "truncated": 0.0312, "mean_tokens": 64.9, "guards": {"inner_quote": 1, "loop": 2, "non_turkish": 1, "truncated": 1}}
+{"step": 43, "loss": 0.0967, "n_samples": 32, "reward_mean": 0.8281, "reward_full": 0.7812, "informative_groups": 0.75, "truncated": 0.125, "mean_tokens": 141.6, "guards": {"truncated": 4}}
+{"step": 44, "loss": 0.0761, "n_samples": 32, "reward_mean": 0.8438, "reward_full": 0.8438, "informative_groups": 0.5, "truncated": 0.0625, "mean_tokens": 85.5, "guards": {"truncated": 2}}
+{"step": 45, "loss": 0.0688, "n_samples": 32, "reward_mean": 0.7656, "reward_full": 0.625, "informative_groups": 0.75, "truncated": 0.0625, "mean_tokens": 71.1, "guards": {"loop": 2, "truncated": 2}}
+{"step": 46, "loss": 0.1229, "n_samples": 32, "reward_mean": 0.5781, "reward_full": 0.4375, "informative_groups": 0.75, "truncated": 0.0312, "mean_tokens": 148.4, "guards": {"loop": 4, "non_turkish": 1, "truncated": 1}}
+{"step": 47, "loss": 0.0497, "n_samples": 32, "reward_mean": 0.5781, "reward_full": 0.3438, "informative_groups": 0.75, "truncated": 0.125, "mean_tokens": 116.6, "guards": {"loop": 2, "non_turkish": 1, "truncated": 4}}
+{"step": 48, "loss": -0.0723, "n_samples": 32, "reward_mean": 0.7552, "reward_full": 0.5938, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 63.4, "guards": {"inner_quote": 1, "loop": 2, "non_turkish": 2}}
+{"step": 49, "loss": -0.0105, "n_samples": 32, "reward_mean": 0.7656, "reward_full": 0.5312, "informative_groups": 0.25, "truncated": 0.0, "mean_tokens": 11.9, "guards": {}}
+{"step": 50, "loss": -0.0293, "n_samples": 32, "reward_mean": 0.8333, "reward_full": 0.6562, "informative_groups": 0.75, "truncated": 0.0, "mean_tokens": 55.9, "guards": {}}
+{"step": 51, "loss": -0.0133, "n_samples": 32, "reward_mean": 0.5521, "reward_full": 0.4375, "informative_groups": 0.25, "truncated": 0.0, "mean_tokens": 38.8, "guards": {"inner_quote": 1}}
+{"step": 52, "loss": -0.325, "n_samples": 32, "reward_mean": 0.3802, "reward_full": 0.0312, "informative_groups": 0.75, "truncated": 0.0, "mean_tokens": 24.1, "guards": {}}
+{"step": 53, "loss": -0.026, "n_samples": 32, "reward_mean": 0.75, "reward_full": 0.5625, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 34.6, "guards": {}}
+{"step": 54, "loss": -0.0518, "n_samples": 32, "reward_mean": 0.4062, "reward_full": 0.1562, "informative_groups": 0.75, "truncated": 0.0, "mean_tokens": 46.4, "guards": {}}
+{"step": 55, "loss": -0.0413, "n_samples": 32, "reward_mean": 0.3229, "reward_full": 0.25, "informative_groups": 0.75, "truncated": 0.0, "mean_tokens": 58.3, "guards": {}}
+{"step": 56, "loss": -0.1416, "n_samples": 32, "reward_mean": 0.4844, "reward_full": 0.25, "informative_groups": 0.25, "truncated": 0.0, "mean_tokens": 35.4, "guards": {}}
+{"step": 57, "loss": -0.1489, "n_samples": 32, "reward_mean": 0.4635, "reward_full": 0.2812, "informative_groups": 1.0, "truncated": 0.0, "mean_tokens": 22.6, "guards": {}}
+{"step": 58, "loss": -0.1261, "n_samples": 32, "reward_mean": 0.7656, "reward_full": 0.625, "informative_groups": 0.75, "truncated": 0.0, "mean_tokens": 45.0, "guards": {"loop": 1}}
+{"step": 59, "loss": 0.1344, "n_samples": 32, "reward_mean": 0.6875, "reward_full": 0.5312, "informative_groups": 0.75, "truncated": 0.0, "mean_tokens": 38.1, "guards": {}}
+{"step": 60, "loss": -0.0524, "n_samples": 32, "reward_mean": 0.3125, "reward_full": 0.3125, "informative_groups": 0.5, "truncated": 0.0312, "mean_tokens": 83.5, "guards": {"loop": 1, "non_turkish": 1, "truncated": 1}}
+{"step": 61, "loss": -0.0175, "n_samples": 32, "reward_mean": 0.7812, "reward_full": 0.6562, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 25.7, "guards": {"non_turkish": 1}}
+{"step": 62, "loss": 0.0301, "n_samples": 32, "reward_mean": 0.8125, "reward_full": 0.6562, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 64.7, "guards": {}}
+{"step": 63, "loss": -0.027, "n_samples": 32, "reward_mean": 0.875, "reward_full": 0.875, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 32.1, "guards": {}}
+{"step": 64, "loss": 0.0597, "n_samples": 32, "reward_mean": 0.4479, "reward_full": 0.2812, "informative_groups": 0.5, "truncated": 0.125, "mean_tokens": 97.5, "guards": {"inner_quote": 4, "loop": 2, "truncated": 4}}
+{"step": 65, "loss": 0.0426, "n_samples": 32, "reward_mean": 0.5729, "reward_full": 0.25, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 58.6, "guards": {}}
+{"step": 66, "loss": -0.0451, "n_samples": 32, "reward_mean": 0.9688, "reward_full": 0.9688, "informative_groups": 0.25, "truncated": 0.0, "mean_tokens": 24.6, "guards": {}}
+{"step": 67, "loss": 0.0269, "n_samples": 32, "reward_mean": 0.5521, "reward_full": 0.5, "informative_groups": 0.25, "truncated": 0.0938, "mean_tokens": 89.7, "guards": {"loop": 3, "truncated": 3}}
+{"step": 68, "loss": -0.1609, "n_samples": 32, "reward_mean": 0.8021, "reward_full": 0.5312, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 43.1, "guards": {}}
+{"step": 69, "loss": -0.0061, "n_samples": 32, "reward_mean": 0.4531, "reward_full": 0.0938, "informative_groups": 0.75, "truncated": 0.0312, "mean_tokens": 101.5, "guards": {"loop": 1, "truncated": 1}}
+{"step": 70, "loss": 0.0058, "n_samples": 32, "reward_mean": 0.7708, "reward_full": 0.75, "informative_groups": 0.25, "truncated": 0.0, "mean_tokens": 19.6, "guards": {"repeat_without_answer": 7}}
+{"step": 71, "loss": 0.1095, "n_samples": 32, "reward_mean": 0.6406, "reward_full": 0.4688, "informative_groups": 0.75, "truncated": 0.0625, "mean_tokens": 160.2, "guards": {"loop": 1, "non_turkish": 1, "truncated": 2}}
+{"step": 72, "loss": 0.0289, "n_samples": 32, "reward_mean": 0.6406, "reward_full": 0.4688, "informative_groups": 0.75, "truncated": 0.0, "mean_tokens": 92.3, "guards": {"loop": 2}}
+{"step": 73, "loss": 0.0113, "n_samples": 32, "reward_mean": 0.3177, "reward_full": 0.2188, "informative_groups": 0.25, "truncated": 0.0938, "mean_tokens": 125.0, "guards": {"non_turkish": 1, "truncated": 3}}
+{"step": 74, "loss": 0.1113, "n_samples": 32, "reward_mean": 0.8438, "reward_full": 0.75, "informative_groups": 0.25, "truncated": 0.0312, "mean_tokens": 89.7, "guards": {"loop": 1, "truncated": 1}}
+{"step": 75, "loss": -0.0492, "n_samples": 32, "reward_mean": 0.8281, "reward_full": 0.7188, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 62.6, "guards": {"non_turkish": 1}}
+{"step": 76, "loss": -0.0291, "n_samples": 32, "reward_mean": 0.9531, "reward_full": 0.9375, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 51.0, "guards": {}}
+{"step": 77, "loss": 0.054, "n_samples": 32, "reward_mean": 0.9688, "reward_full": 0.9688, "informative_groups": 0.25, "truncated": 0.0, "mean_tokens": 42.2, "guards": {}}
+{"step": 78, "loss": -0.2038, "n_samples": 32, "reward_mean": 0.5, "reward_full": 0.2812, "informative_groups": 1.0, "truncated": 0.0, "mean_tokens": 54.5, "guards": {"inner_quote": 4}}
+{"step": 79, "loss": -0.0621, "n_samples": 32, "reward_mean": 0.6146, "reward_full": 0.4688, "informative_groups": 0.5, "truncated": 0.0312, "mean_tokens": 109.3, "guards": {"loop": 2, "non_turkish": 1, "truncated": 1}}
+{"step": 80, "loss": -0.2655, "n_samples": 32, "reward_mean": 0.5781, "reward_full": 0.5, "informative_groups": 0.75, "truncated": 0.0, "mean_tokens": 67.8, "guards": {"inner_quote": 6}}
+{"step": 81, "loss": 0.1929, "n_samples": 32, "reward_mean": 0.6354, "reward_full": 0.375, "informative_groups": 0.75, "truncated": 0.0, "mean_tokens": 63.9, "guards": {"loop": 1, "non_turkish": 1}}
+{"step": 82, "loss": 0.1285, "n_samples": 32, "reward_mean": 0.7188, "reward_full": 0.6875, "informative_groups": 0.75, "truncated": 0.0312, "mean_tokens": 97.1, "guards": {"inner_quote": 5, "non_turkish": 1, "truncated": 1}}
+{"step": 83, "loss": 0.0112, "n_samples": 32, "reward_mean": 0.6667, "reward_full": 0.375, "informative_groups": 0.25, "truncated": 0.0, "mean_tokens": 80.4, "guards": {}}
+{"step": 84, "loss": 0.0341, "n_samples": 32, "reward_mean": 0.0781, "reward_full": 0.0312, "informative_groups": 0.25, "truncated": 0.0, "mean_tokens": 89.2, "guards": {"inner_quote": 15}}
+{"step": 85, "loss": 0.0698, "n_samples": 32, "reward_mean": 0.6667, "reward_full": 0.5, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 43.2, "guards": {"loop": 1, "repeat_without_answer": 2}}
+{"step": 86, "loss": -0.1014, "n_samples": 32, "reward_mean": 0.6719, "reward_full": 0.4375, "informative_groups": 1.0, "truncated": 0.0625, "mean_tokens": 119.0, "guards": {"inner_quote": 2, "loop": 2, "truncated": 2}}
+{"step": 87, "loss": 0.1747, "n_samples": 32, "reward_mean": 0.4844, "reward_full": 0.3438, "informative_groups": 0.75, "truncated": 0.0625, "mean_tokens": 99.6, "guards": {"loop": 3, "truncated": 2}}
+{"step": 88, "loss": -0.0374, "n_samples": 32, "reward_mean": 0.75, "reward_full": 0.5625, "informative_groups": 1.0, "truncated": 0.0312, "mean_tokens": 120.8, "guards": {"non_turkish": 1, "truncated": 1}}
+{"step": 89, "loss": -0.11, "n_samples": 32, "reward_mean": 0.6562, "reward_full": 0.5, "informative_groups": 0.75, "truncated": 0.0, "mean_tokens": 21.6, "guards": {"inner_quote": 5}}
+{"step": 90, "loss": 0.0043, "n_samples": 32, "reward_mean": 0.8906, "reward_full": 0.8438, "informative_groups": 0.75, "truncated": 0.0312, "mean_tokens": 91.9, "guards": {"truncated": 1}}
+{"step": 91, "loss": 0.2076, "n_samples": 32, "reward_mean": 0.5312, "reward_full": 0.3438, "informative_groups": 0.75, "truncated": 0.125, "mean_tokens": 167.8, "guards": {"loop": 4, "non_turkish": 2, "truncated": 4}}
+{"step": 92, "loss": 0.0467, "n_samples": 32, "reward_mean": 0.6615, "reward_full": 0.5, "informative_groups": 0.75, "truncated": 0.0312, "mean_tokens": 140.5, "guards": {"loop": 1, "non_turkish": 2, "truncated": 1}}
+{"step": 93, "loss": 0.3583, "n_samples": 32, "reward_mean": 0.4167, "reward_full": 0.125, "informative_groups": 1.0, "truncated": 0.1875, "mean_tokens": 184.1, "guards": {"loop": 5, "non_turkish": 1, "truncated": 6}}
+{"step": 94, "loss": 0.026, "n_samples": 32, "reward_mean": 0.625, "reward_full": 0.625, "informative_groups": 0.75, "truncated": 0.1875, "mean_tokens": 203.4, "guards": {"loop": 4, "non_turkish": 1, "truncated": 6}}
+{"step": 95, "loss": 0.0209, "n_samples": 32, "reward_mean": 0.4531, "reward_full": 0.25, "informative_groups": 0.25, "truncated": 0.1562, "mean_tokens": 129.5, "guards": {"loop": 4, "non_turkish": 1, "truncated": 5}}
+{"step": 96, "loss": 0.3237, "n_samples": 32, "reward_mean": 0.4219, "reward_full": 0.3438, "informative_groups": 1.0, "truncated": 0.4062, "mean_tokens": 281.1, "guards": {"loop": 9, "non_turkish": 3, "truncated": 13}}
+{"step": 97, "loss": -0.0281, "n_samples": 32, "reward_mean": 0.5625, "reward_full": 0.5625, "informative_groups": 0.5, "truncated": 0.0625, "mean_tokens": 132.7, "guards": {"inner_quote": 8, "loop": 2, "non_turkish": 1, "truncated": 2}}
+{"step": 98, "loss": 0.2246, "n_samples": 32, "reward_mean": 0.8438, "reward_full": 0.8438, "informative_groups": 0.75, "truncated": 0.0938, "mean_tokens": 109.2, "guards": {"loop": 2, "non_turkish": 1, "truncated": 3}}
+{"step": 99, "loss": 0.1, "n_samples": 32, "reward_mean": 0.5781, "reward_full": 0.4688, "informative_groups": 0.5, "truncated": 0.0312, "mean_tokens": 81.0, "guards": {"loop": 1, "non_turkish": 1, "truncated": 1}}
+{"step": 100, "loss": 0.4623, "n_samples": 32, "reward_mean": 0.4062, "reward_full": 0.3125, "informative_groups": 0.5, "truncated": 0.1875, "mean_tokens": 113.9, "guards": {"inner_quote": 8, "loop": 3, "non_turkish": 4, "truncated": 6}}
+{"step": 101, "loss": 0.0, "n_samples": 32, "reward_mean": 0.875, "reward_full": 0.75, "informative_groups": 0.0, "truncated": 0.0, "mean_tokens": 46.1, "guards": {}}
+{"step": 102, "loss": 0.0355, "n_samples": 32, "reward_mean": 0.4792, "reward_full": 0.375, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 55.4, "guards": {"loop": 3, "non_turkish": 1}}
+{"step": 103, "loss": 0.0243, "n_samples": 32, "reward_mean": 0.9844, "reward_full": 0.9688, "informative_groups": 0.25, "truncated": 0.0, "mean_tokens": 6.7, "guards": {}}
+{"step": 104, "loss": -0.017, "n_samples": 32, "reward_mean": 0.6562, "reward_full": 0.4062, "informative_groups": 0.25, "truncated": 0.0, "mean_tokens": 20.1, "guards": {}}
+{"step": 105, "loss": -0.1523, "n_samples": 32, "reward_mean": 0.6094, "reward_full": 0.5, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 18.6, "guards": {"loop": 1, "repeat_without_answer": 2}}
+{"step": 106, "loss": -0.0313, "n_samples": 32, "reward_mean": 0.8594, "reward_full": 0.7812, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 23.9, "guards": {}}
+{"step": 107, "loss": 0.0063, "n_samples": 32, "reward_mean": 0.5312, "reward_full": 0.25, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 31.2, "guards": {"loop": 1}}
+{"step": 108, "loss": -0.0617, "n_samples": 32, "reward_mean": 0.8177, "reward_full": 0.5625, "informative_groups": 0.75, "truncated": 0.0312, "mean_tokens": 39.1, "guards": {"truncated": 1}}
+{"step": 109, "loss": -0.0551, "n_samples": 32, "reward_mean": 0.7552, "reward_full": 0.6562, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 27.0, "guards": {}}
+{"step": 110, "loss": -0.11, "n_samples": 32, "reward_mean": 0.9375, "reward_full": 0.875, "informative_groups": 0.25, "truncated": 0.0, "mean_tokens": 5.2, "guards": {}}
+{"step": 111, "loss": -0.0395, "n_samples": 32, "reward_mean": 0.7917, "reward_full": 0.75, "informative_groups": 0.25, "truncated": 0.0, "mean_tokens": 19.6, "guards": {"inner_quote": 4}}
+{"step": 112, "loss": -0.0839, "n_samples": 32, "reward_mean": 0.8854, "reward_full": 0.7188, "informative_groups": 0.25, "truncated": 0.0, "mean_tokens": 11.5, "guards": {}}
+{"step": 113, "loss": -0.0209, "n_samples": 32, "reward_mean": 0.4062, "reward_full": 0.25, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 29.5, "guards": {"inner_quote": 14}}
+{"step": 114, "loss": 0.1183, "n_samples": 32, "reward_mean": 0.526, "reward_full": 0.25, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 14.6, "guards": {"inner_quote": 7}}
+{"step": 115, "loss": -0.0263, "n_samples": 32, "reward_mean": 0.4531, "reward_full": 0.375, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 20.2, "guards": {"inner_quote": 8, "loop": 1}}
+{"step": 116, "loss": 0.1584, "n_samples": 32, "reward_mean": 0.8542, "reward_full": 0.6875, "informative_groups": 0.25, "truncated": 0.0, "mean_tokens": 3.6, "guards": {}}
+{"step": 117, "loss": -0.2357, "n_samples": 32, "reward_mean": 0.7448, "reward_full": 0.5312, "informative_groups": 0.75, "truncated": 0.0, "mean_tokens": 19.6, "guards": {}}
+{"step": 118, "loss": 0.0434, "n_samples": 32, "reward_mean": 0.7865, "reward_full": 0.6562, "informative_groups": 1.0, "truncated": 0.0, "mean_tokens": 12.5, "guards": {}}
+{"step": 119, "loss": -0.0633, "n_samples": 32, "reward_mean": 0.7135, "reward_full": 0.375, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 11.4, "guards": {}}
+{"step": 120, "loss": 0.0, "n_samples": 32, "reward_mean": 0.5417, "reward_full": 0.25, "informative_groups": 0.0, "truncated": 0.0, "mean_tokens": 8.7, "guards": {}}
+{"step": 121, "loss": 0.0604, "n_samples": 32, "reward_mean": 0.776, "reward_full": 0.5, "informative_groups": 0.25, "truncated": 0.0, "mean_tokens": 17.6, "guards": {}}
+{"step": 122, "loss": -0.0079, "n_samples": 32, "reward_mean": 0.6562, "reward_full": 0.6562, "informative_groups": 0.25, "truncated": 0.0, "mean_tokens": 11.4, "guards": {"repeat_without_answer": 3}}
+{"step": 123, "loss": 0.0, "n_samples": 32, "reward_mean": 0.875, "reward_full": 0.75, "informative_groups": 0.0, "truncated": 0.0, "mean_tokens": 10.7, "guards": {}}
+{"step": 124, "loss": 0.0399, "n_samples": 32, "reward_mean": 0.6562, "reward_full": 0.5, "informative_groups": 0.25, "truncated": 0.0, "mean_tokens": 6.6, "guards": {"inner_quote": 6}}
+{"step": 125, "loss": -0.0492, "n_samples": 32, "reward_mean": 0.8854, "reward_full": 0.6875, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 16.7, "guards": {}}
+{"step": 126, "loss": 0.0029, "n_samples": 32, "reward_mean": 0.6406, "reward_full": 0.4375, "informative_groups": 0.75, "truncated": 0.0, "mean_tokens": 15.8, "guards": {}}
+{"step": 127, "loss": 0.0037, "n_samples": 32, "reward_mean": 0.7396, "reward_full": 0.7188, "informative_groups": 0.25, "truncated": 0.0, "mean_tokens": 9.2, "guards": {}}
+{"step": 128, "loss": -0.1414, "n_samples": 32, "reward_mean": 0.5, "reward_full": 0.25, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 8.5, "guards": {}}
+{"step": 129, "loss": -0.2329, "n_samples": 32, "reward_mean": 0.6562, "reward_full": 0.625, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 11.2, "guards": {}}
+{"step": 130, "loss": 0.0351, "n_samples": 32, "reward_mean": 0.6875, "reward_full": 0.4375, "informative_groups": 0.75, "truncated": 0.0938, "mean_tokens": 67.0, "guards": {"loop": 2, "non_turkish": 3, "truncated": 3}}
+{"step": 131, "loss": -0.044, "n_samples": 32, "reward_mean": 0.6719, "reward_full": 0.4688, "informative_groups": 0.5, "truncated": 0.0312, "mean_tokens": 36.2, "guards": {"loop": 4, "non_turkish": 1, "truncated": 1}}
+{"step": 132, "loss": -0.0311, "n_samples": 32, "reward_mean": 0.9062, "reward_full": 0.9062, "informative_groups": 0.25, "truncated": 0.0312, "mean_tokens": 42.1, "guards": {"truncated": 1}}
+{"step": 133, "loss": -0.1198, "n_samples": 32, "reward_mean": 0.5729, "reward_full": 0.2812, "informative_groups": 1.0, "truncated": 0.0625, "mean_tokens": 58.1, "guards": {"loop": 2, "non_turkish": 2, "truncated": 2}}
+{"step": 134, "loss": -0.0223, "n_samples": 32, "reward_mean": 0.5312, "reward_full": 0.25, "informative_groups": 0.5, "truncated": 0.1562, "mean_tokens": 102.1, "guards": {"loop": 5, "non_turkish": 5, "truncated": 5}}
+{"step": 135, "loss": 0.0773, "n_samples": 32, "reward_mean": 0.7812, "reward_full": 0.7812, "informative_groups": 0.5, "truncated": 0.0625, "mean_tokens": 53.6, "guards": {"loop": 2, "non_turkish": 2, "truncated": 2}}
+{"step": 136, "loss": 0.1219, "n_samples": 32, "reward_mean": 0.651, "reward_full": 0.5, "informative_groups": 0.5, "truncated": 0.1875, "mean_tokens": 114.4, "guards": {"loop": 7, "truncated": 6}}
+{"step": 137, "loss": 0.0319, "n_samples": 32, "reward_mean": 0.6042, "reward_full": 0.4375, "informative_groups": 0.5, "truncated": 0.3125, "mean_tokens": 173.0, "guards": {"loop": 10, "non_turkish": 2, "truncated": 10}}
+{"step": 138, "loss": 0.0221, "n_samples": 32, "reward_mean": 0.6875, "reward_full": 0.6875, "informative_groups": 0.25, "truncated": 0.0625, "mean_tokens": 54.0, "guards": {"loop": 1, "truncated": 2}}
+{"step": 139, "loss": 0.0, "n_samples": 32, "reward_mean": 0.75, "reward_full": 0.75, "informative_groups": 0.0, "truncated": 0.0, "mean_tokens": 7.1, "guards": {}}
+{"step": 140, "loss": -0.0209, "n_samples": 32, "reward_mean": 0.7344, "reward_full": 0.6875, "informative_groups": 0.75, "truncated": 0.0, "mean_tokens": 87.8, "guards": {"loop": 7}}
+{"step": 141, "loss": -0.0445, "n_samples": 32, "reward_mean": 0.4844, "reward_full": 0.3438, "informative_groups": 0.75, "truncated": 0.0312, "mean_tokens": 60.2, "guards": {"inner_quote": 2, "loop": 3, "truncated": 1}}
+{"step": 142, "loss": 0.1274, "n_samples": 32, "reward_mean": 0.8594, "reward_full": 0.75, "informative_groups": 0.25, "truncated": 0.0312, "mean_tokens": 22.1, "guards": {"non_turkish": 1, "truncated": 1}}
+{"step": 143, "loss": 0.0348, "n_samples": 32, "reward_mean": 0.6875, "reward_full": 0.5625, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 15.7, "guards": {"inner_quote": 1}}
+{"step": 144, "loss": 0.0, "n_samples": 32, "reward_mean": 0.9167, "reward_full": 0.75, "informative_groups": 0.0, "truncated": 0.0, "mean_tokens": 6.6, "guards": {}}
+{"step": 145, "loss": 0.2869, "n_samples": 32, "reward_mean": 0.5885, "reward_full": 0.1562, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 10.2, "guards": {}}
+{"step": 146, "loss": -0.1249, "n_samples": 32, "reward_mean": 0.5208, "reward_full": 0.4062, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 23.1, "guards": {}}
+{"step": 147, "loss": 0.0381, "n_samples": 32, "reward_mean": 0.5312, "reward_full": 0.3125, "informative_groups": 0.25, "truncated": 0.0, "mean_tokens": 24.4, "guards": {}}
+{"step": 148, "loss": -0.0148, "n_samples": 32, "reward_mean": 0.7188, "reward_full": 0.4688, "informative_groups": 0.25, "truncated": 0.0, "mean_tokens": 17.2, "guards": {}}
+{"step": 149, "loss": 0.0, "n_samples": 32, "reward_mean": 1.0, "reward_full": 1.0, "informative_groups": 0.0, "truncated": 0.0, "mean_tokens": 8.9, "guards": {}}
+{"step": 150, "loss": -0.0315, "n_samples": 32, "reward_mean": 0.875, "reward_full": 0.75, "informative_groups": 0.5, "truncated": 0.0, "mean_tokens": 10.6, "guards": {}}

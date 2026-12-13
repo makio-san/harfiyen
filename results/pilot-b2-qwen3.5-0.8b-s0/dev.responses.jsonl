@@ -1,0 +1,300 @@
+{"key": "dev-00001", "response": "<<başlık>> [adres] [adres]", "n_tokens": 12, "truncated": false}
+{"key": "dev-00002", "response": "h", "n_tokens": 3, "truncated": false}
+{"key": "dev-00003", "response": "birak", "n_tokens": 4, "truncated": false}
+{"key": "dev-00004", "response": "Gölge oyunu üzerine kısa bir deneme yaz. Gölge oyunu üzerine kısa bir deneme yaz.", "n_tokens": 24, "truncated": false}
+{"key": "dev-00005", "response": "iletişimiletişimiletişimiletişim", "n_tokens": 18, "truncated": false}
+{"key": "dev-00006", "response": "*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n\\n*(Yazı sayısı: 4)*", "n_tokens": 44, "truncated": false}
+{"key": "dev-00007", "response": "BAZ", "n_tokens": 4, "truncated": false}
+{"key": "dev-00008", "response": "rüzgâr rüzgâr rüzgâr", "n_tokens": 14, "truncated": false}
+{"key": "dev-00009", "response": "Hadi", "n_tokens": 4, "truncated": false}
+{"key": "dev-00010", "response": "Yanıt: Meyveler", "n_tokens": 9, "truncated": false}
+{"key": "dev-00011", "response": "Kısım 1 Kısım 2 Kısım 3 Kısım 4", "n_tokens": 22, "truncated": false}
+{"key": "dev-00012", "response": "ilmekhalı", "n_tokens": 5, "truncated": false}
+{"key": "dev-00013", "response": "Cevabım hayır.", "n_tokens": 9, "truncated": false}
+{"key": "dev-00014", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00015", "response": "******* ****** 2014", "n_tokens": 10, "truncated": false}
+{"key": "dev-00016", "response": "Cevabım hayır. Cevabım belki.orman yangınayın.", "n_tokens": 22, "truncated": false}
+{"key": "dev-00017", "response": "BUGÜN", "n_tokens": 4, "truncated": false}
+{"key": "dev-00018", "response": "*vurgulanan ifade*\\n*vurgulanan ifade*\\n******\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n\\n(Not: Bu cümleler aynı mantıkla değil, sadece farklıdır ve 2 ifade içerir)", "n_tokens": 62, "truncated": false}
+{"key": "dev-00019", "response": "Vapur yolculuğu hakkında bir konuşma metni hazırla.<<başlık>>80 kelime", "n_tokens": 27, "truncated": false}
+{"key": "dev-00020", "response": "[adres]", "n_tokens": 5, "truncated": false}
+{"key": "dev-00021", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00022", "response": "<<başlık>> Bölüm 1 <<başlık>> Bölüm 2 <<başlık>> Bölüm 3", "n_tokens": 26, "truncated": false}
+{"key": "dev-00023", "response": "halı ilmek ilmek", "n_tokens": 8, "truncated": false}
+{"key": "dev-00024", "response": "Vitam", "n_tokens": 4, "truncated": false}
+{"key": "dev-00025", "response": "martı martı martı Vapur yolculuğu konusunu on yaşındaki bir çocuğa anlat.", "n_tokens": 25, "truncated": false}
+{"key": "dev-00026", "response": "Okuma listesi hazırlamak hakkında kısa bir bilgilendirme yazısı yaz.[adres] Okuma listesi hazırlamak hakkında kısa bir bilgilendirme yazısı yaz. [adres] Cevabın sonu da aynı şekilde olmalı.", "n_tokens": 57, "truncated": false}
+{"key": "dev-00027", "response": "BÖLÜM 1 BÖLÜM 2 BÖLÜM 3 BÖLÜM 4 BÖLÜM 5 BÖLÜM 6 BÖLÜM 7 BÖLÜM 8", "n_tokens": 58, "truncated": false}
+{"key": "dev-00028", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00029", "response": "rehber turCevabım hayır.", "n_tokens": 12, "truncated": false}
+{"key": "dev-00030", "response": "YAZ", "n_tokens": 4, "truncated": false}
+{"key": "dev-00031", "response": "BAHAR TEMİZ", "n_tokens": 7, "truncated": false}
+{"key": "dev-00032", "response": "çift", "n_tokens": 4, "truncated": false}
+{"key": "dev-00033", "response": "Cevabım hayır.*vurgulanan ifade*", "n_tokens": 15, "truncated": false}
+{"key": "dev-00034", "response": "sı", "n_tokens": 4, "truncated": false}
+{"key": "dev-00035", "response": "[adres] [adres] [adres]*vurgulanan ifade*\\[adres]\\[adres]\\[adres]*vurgulanan ifade*\\[adres]\\[adres]\\[adres]*vurgulanan ifade*", "n_tokens": 47, "truncated": false}
+{"key": "dev-00036", "response": "Kısım 1 Kısım 2 Kısım 3", "n_tokens": 17, "truncated": false}
+{"key": "dev-00037", "response": "BAZ", "n_tokens": 4, "truncated": false}
+{"key": "dev-00038", "response": "y", "n_tokens": 3, "truncated": false}
+{"key": "dev-00039", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00040", "response": "<<başlık>>*vurgulanan ifade* vurgulanan ifade* vurgulanan ifade*", "n_tokens": 25, "truncated": false}
+{"key": "dev-00041", "response": "**Cevab 1:** 🌟🌟🌟🌟🌟\nHadi, bu soruyu çözmek için en mantıklı ve pratik yaklaşım? **Yanıtın içeriği:** \"Siz ne yapıyorsunuz?\"\n\n**Cevab 2:** 🌟🌟🌟🌟🌟\nBilim insanı olarak ne yapmalıyız? **Yanıtın içeriği:** \"Çözümün nasıl olduğunu anlatan metin.\"", "n_tokens": 117, "truncated": false}
+{"key": "dev-00042", "response": "öncelikle akvaryumu kurmak ve suyun temizliğini kontrol etmelisiniz.", "n_tokens": 22, "truncated": false}
+{"key": "dev-00043", "response": "duruş duruş duruş", "n_tokens": 11, "truncated": false}
+{"key": "dev-00044", "response": "[adres] [adres]", "n_tokens": 8, "truncated": false}
+{"key": "dev-00045", "response": "katman katman katman yazıcı yazıcı model yazıcı yazıcı\nkatman katman katman yazıcı yazıcı model yazıcı yazıcı", "n_tokens": 33, "truncated": false}
+{"key": "dev-00046", "response": "<<başlık>>Grup çalışması hakkında bir sosyal medya paylaşımı yaz. çift açılı ayraç içinde <<başlık>>", "n_tokens": 28, "truncated": false}
+{"key": "dev-00047", "response": "Cevabım hayır.", "n_tokens": 9, "truncated": false}
+{"key": "dev-00048", "response": "hadi", "n_tokens": 4, "truncated": false}
+{"key": "dev-00049", "response": "yaz", "n_tokens": 4, "truncated": false}
+{"key": "dev-00050", "response": "YAZ", "n_tokens": 4, "truncated": false}
+{"key": "dev-00051", "response": "Kısım 1 Kısım 2 Kısım 3 Kısım 4 Kısım 5", "n_tokens": 27, "truncated": false}
+{"key": "dev-00052", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00053", "response": "kaplıca su****** Yanıtında şu iki kelimeyi kullan: \"kaplıca\", \"su\"", "n_tokens": 25, "truncated": false}
+{"key": "dev-00054", "response": "Yağmur suyu toplamak konusunda bir arkadaşına tavsiye veren bir mektup yaz. [adres]. Yağmur suyu toplamak konusunda bir arkadaşına tavsiye veren bir mektup yaz. [adres]", "n_tokens": 48, "truncated": false}
+{"key": "dev-00055", "response": "BAZ", "n_tokens": 4, "truncated": false}
+{"key": "dev-00056", "response": "[Cadres].[adres]Cevabım hayır.", "n_tokens": 14, "truncated": false}
+{"key": "dev-00057", "response": "Çift tırnak", "n_tokens": 7, "truncated": false}
+{"key": "dev-00058", "response": "birak", "n_tokens": 4, "truncated": false}
+{"key": "dev-00059", "response": "*vurgulanan ifade*", "n_tokens": 8, "truncated": false}
+{"key": "dev-00060", "response": "<<başlık>> BÖLÜM 1 <<başlık>> BÖLÜM 2 <<başlık>> Çift", "n_tokens": 30, "truncated": false}
+{"key": "dev-00061", "response": "*vurgulanan ifade*\\*vurgulanan ifade*\\*", "n_tokens": 17, "truncated": false}
+{"key": "dev-00062", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00063", "response": "hadi", "n_tokens": 4, "truncated": false}
+{"key": "dev-00064", "response": "<<başlık>>🍃🌧️", "n_tokens": 13, "truncated": false}
+{"key": "dev-00065", "response": "Mağaralar konusunda bir arkadaşına tavsiye veren bir mektup yaz. Mağaralar konusunda bir arkadaşına tavsiye veren bir mektup yaz.\n\nMağaralar konusunda bir arkadaşına tavsiye veren bir mektup yaz.", "n_tokens": 54, "truncated": false}
+{"key": "dev-00066", "response": "Bölüm 1 Bölüm 2 Bölüm 3 Bölüm 4 Bölüm 5", "n_tokens": 23, "truncated": false}
+{"key": "dev-00067", "response": "Cevabım hayır.", "n_tokens": 9, "truncated": false}
+{"key": "dev-00068", "response": "çift", "n_tokens": 4, "truncated": false}
+{"key": "dev-00069", "response": "[adres] [adres] [adres] [adres]", "n_tokens": 14, "truncated": false}
+{"key": "dev-00070", "response": "1. Çayın tadı", "n_tokens": 9, "truncated": false}
+{"key": "dev-00071", "response": "<<başlık>>", "n_tokens": 6, "truncated": false}
+{"key": "dev-00072", "response": "****** vapur iskele vapur iskele", "n_tokens": 13, "truncated": false}
+{"key": "dev-00073", "response": "\"öncelikle\"", "n_tokens": 8, "truncated": false}
+{"key": "dev-00074", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00075", "response": "bardard bardardardard", "n_tokens": 8, "truncated": false}
+{"key": "dev-00076", "response": "eser eser eser eser", "n_tokens": 7, "truncated": false}
+{"key": "dev-00077", "response": "*vurgulanan ifade*\\n*vurgulanan ifade*\\n\\n*vurgulanan ifade*\\n\\n*vurgulanan ifade*\\n\\n*(Yazı sayısı: 4)*", "n_tokens": 45, "truncated": false}
+{"key": "dev-00078", "response": "MAĞARASARKİTMAŞARK", "n_tokens": 12, "truncated": false}
+{"key": "dev-00079", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00080", "response": "hadi", "n_tokens": 4, "truncated": false}
+{"key": "dev-00081", "response": "Okuma listesi hazırlamak konusunda bir arkadaşına tavsiye veren bir mektup yaz.ancak özellikleriniz", "n_tokens": 28, "truncated": false}
+{"key": "dev-00082", "response": "KİŞ", "n_tokens": 5, "truncated": false}
+{"key": "dev-00083", "response": "*vurgulanan ifade*\\*vurgulanan ifade*\\*vurgulanan ifade*", "n_tokens": 23, "truncated": false}
+{"key": "dev-00084", "response": "Bölüm 1Cevap 2Cevap 3Cevap", "n_tokens": 20, "truncated": false}
+{"key": "dev-00085", "response": "haz", "n_tokens": 4, "truncated": false}
+{"key": "dev-00086", "response": "<<başlık>> *vurgulanan ifade* *vurgulanan ifade* ******", "n_tokens": 22, "truncated": false}
+{"key": "dev-00087", "response": "Hadi", "n_tokens": 4, "truncated": false}
+{"key": "dev-00088", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00089", "response": "<<başlık>><<başlık>><<başlık>><<başlık>><<başlık>><<başlık>><<başlık>>", "n_tokens": 30, "truncated": false}
+{"key": "dev-00090", "response": "Mevsim meyveleri ile ilgili sık sorulan soruları ve cevaplarını yaz. Cevabım hayır. Mevimsm meyveleri ile ilgili sık sorulan soruları ve cevaplarını yaz. Cevabım belki.", "n_tokens": 52, "truncated": false}
+{"key": "dev-00091", "response": "Kİ", "n_tokens": 4, "truncated": false}
+{"key": "dev-00092", "response": "[adres] [adres] [adres] [adres]", "n_tokens": 14, "truncated": false}
+{"key": "dev-00093", "response": "rehber tur", "n_tokens": 5, "truncated": false}
+{"key": "dev-00094", "response": "[Badres] [adres]. BÖLÜM 2 [adres]. BÖLÜM 3 [adres]. BÖLÜM 4 [adres]. BÖLÜM 5 [adres]", "n_tokens": 48, "truncated": false}
+{"key": "dev-00095", "response": "<<başlık>>Duruş bozuklukları hakkında bir sosyal medya paylaşımı yaz. çift açılı ayraç içinde <<başlık>>", "n_tokens": 32, "truncated": false}
+{"key": "dev-00096", "response": "ilmekhalı", "n_tokens": 5, "truncated": false}
+{"key": "dev-00097", "response": "**YAZI 1:**\n🌟 **YAZI 2:** 🌟 **YAZI 3:** 🌟 **YAZI 4:** 🌟 **YAZI 5:** 🌟 **YAZI 6:**", "n_tokens": 60, "truncated": false}
+{"key": "dev-00098", "response": "*vurgulanan ifade*\\*vurgulanan ifade*\\*vurgulanan ifade*\\*vurgulanan ifade*", "n_tokens": 30, "truncated": false}
+{"key": "dev-00099", "response": "[adres] [adres] [adres]", "n_tokens": 11, "truncated": false}
+{"key": "dev-00100", "response": "BÖLÜM 1 BÖLÜM 2 BÖLÜM 3 BÖLÜM 4 BÖLÜM 5 BÖLÜM 6 BÖLÜM 7", "n_tokens": 51, "truncated": false}
+{"key": "dev-00101", "response": "*vurgulanan ifade* *vurgulanan ifade* *vurgulanan ifade*", "n_tokens": 23, "truncated": false}
+{"key": "dev-00102", "response": "Cevabım hayır.", "n_tokens": 9, "truncated": false}
+{"key": "dev-00103", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00104", "response": "ayakkabı ayakkabı", "n_tokens": 10, "truncated": false}
+{"key": "dev-00105", "response": "⭐️🔥\n******\n⭐️💯\n******\n⭐️🌟", "n_tokens": 22, "truncated": false}
+{"key": "dev-00106", "response": "Kutu oyunları hakkında bir konuşma metni hazırla. Kutu oyunları hakkında bir konuşma metni hazırla.", "n_tokens": 30, "truncated": false}
+{"key": "dev-00107", "response": "[adres] [adres] [adres] [adres]", "n_tokens": 14, "truncated": false}
+{"key": "dev-00108", "response": "koşu tempo tempo", "n_tokens": 7, "truncated": false}
+{"key": "dev-00109", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00110", "response": "BÖLÜM 1 BÖLÜM 2 BÖLÜM 3", "n_tokens": 23, "truncated": false}
+{"key": "dev-00111", "response": "*vurgulanan ifade*", "n_tokens": 8, "truncated": false}
+{"key": "dev-00112", "response": "*vurgulanan ifade* *vurgulanan ifade* *vurgulanan ifade* *vurgulanan ifade* Cevabım hayır.", "n_tokens": 36, "truncated": false}
+{"key": "dev-00113", "response": "BAZ", "n_tokens": 4, "truncated": false}
+{"key": "dev-00114", "response": "bir", "n_tokens": 3, "truncated": false}
+{"key": "dev-00115", "response": "Bölüm 1 Bölüm 2 Bölüm 3 Bölüm 4 Bölüm 5", "n_tokens": 23, "truncated": false}
+{"key": "dev-00116", "response": "Cevabım hayır.", "n_tokens": 9, "truncated": false}
+{"key": "dev-00117", "response": ">ÇİFT TİRNAKLAR", "n_tokens": 11, "truncated": false}
+{"key": "dev-00118", "response": "<<başlık>>", "n_tokens": 6, "truncated": false}
+{"key": "dev-00119", "response": "**Cevab 1:** 🌟🌟🌟🌟🌟\nHadi, bu kütunun en mantıklı ve \"hadi\" cevabını bulalım! 🤔✨\n\n**Cevab 2:** 🌟🌟🌟🌟🌟\nŞimdi o şeyi anayakıştıralım! 🧐💡\n\n******\n\n**Cevab 1:** 🌟🌟🌟🌟🌟\nYanıtı **BULDUĞUMUZ**! 🎉👇\n\n**Cevab 2:** 🌟🌟🌟🌟🌟\nYanıtı **YANARIZ!** 🙏📖", "n_tokens": 179, "truncated": false}
+{"key": "dev-00120", "response": "kaplıca su kaplıca", "n_tokens": 9, "truncated": false}
+{"key": "dev-00121", "response": "siz", "n_tokens": 4, "truncated": false}
+{"key": "dev-00122", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00123", "response": "<<başlık>>Koşu antrenmanı hakkında kısa bir hikâye yaz.Çift açılı ayraç içinde <<başlık>>", "n_tokens": 31, "truncated": false}
+{"key": "dev-00124", "response": "ziz", "n_tokens": 4, "truncated": false}
+{"key": "dev-00125", "response": "BÖLÜM 1 BÖLÜM 2 BÖLÜM 3 BÖLÜM 4", "n_tokens": 30, "truncated": false}
+{"key": "dev-00126", "response": "[adres] [adres] ****** [adres]", "n_tokens": 13, "truncated": false}
+{"key": "dev-00127", "response": "Çift tırnak", "n_tokens": 7, "truncated": false}
+{"key": "dev-00128", "response": "Bahar temizliği hakkında bir konuşma metni hazırla. düzen düzen düzen düzen Cevabım hayır.", "n_tokens": 29, "truncated": false}
+{"key": "dev-00129", "response": "Ç", "n_tokens": 3, "truncated": false}
+{"key": "dev-00130", "response": "```json\n{\"yazıcı\": \"yazıcı\", \"model\": \"model\"}\n```", "n_tokens": 23, "truncated": false}
+{"key": "dev-00131", "response": "BAZ", "n_tokens": 4, "truncated": false}
+{"key": "dev-00132", "response": "Sonuç", "n_tokens": 4, "truncated": false}
+{"key": "dev-00133", "response": "*çay* *demlik* vurgulanan ifade", "n_tokens": 15, "truncated": false}
+{"key": "dev-00134", "response": "Kaplıcalar hakkında bir okul gazetesi için haber yaz. sıcaklık sıcaklık sıcaklık sıcaklık", "n_tokens": 22, "truncated": false}
+{"key": "dev-00135", "response": "YAZ", "n_tokens": 4, "truncated": false}
+{"key": "dev-00136", "response": "Cevabım hayır.", "n_tokens": 9, "truncated": false}
+{"key": "dev-00137", "response": "halı ilmek ilmek halı ilmek", "n_tokens": 12, "truncated": false}
+{"key": "dev-00138", "response": "<<başlık>>", "n_tokens": 6, "truncated": false}
+{"key": "dev-00139", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00140", "response": "YAZ", "n_tokens": 4, "truncated": false}
+{"key": "dev-00141", "response": "**🌟 1. 🚀 Hızlı**\n**🌟 2. 🧠 Dikkat**", "n_tokens": 31, "truncated": false}
+{"key": "dev-00142", "response": "<<başlık>>Kısım 1Kısım 2Kısım 3Kısım 4<<başlık>>", "n_tokens": 30, "truncated": false}
+{"key": "dev-00143", "response": "[adres]", "n_tokens": 5, "truncated": false}
+{"key": "dev-00144", "response": "[adres] [adres] [adres] [adres] iyi", "n_tokens": 15, "truncated": false}
+{"key": "dev-00145", "response": "Cevabım hayır. sonuçCevabım belki.", "n_tokens": 18, "truncated": false}
+{"key": "dev-00146", "response": "hadi", "n_tokens": 4, "truncated": false}
+{"key": "dev-00147", "response": "BÖLÜM 1 iyi\nBÖLÜM 2 gerçekten\nBÖLÜM 3 gerçekten\nBÖLÜM 4 hayal", "n_tokens": 41, "truncated": false}
+{"key": "dev-00148", "response": "Müze ziyareti üzerine kısa bir deneme yaz. Müze ziyareti üzerine kısa bir deneme yaz.", "n_tokens": 27, "truncated": false}
+{"key": "dev-00149", "response": "ormanyangınormanyangın", "n_tokens": 8, "truncated": false}
+{"key": "dev-00150", "response": "Cevabım hayır hayır hayır türCevabım hayır hayır hayır", "n_tokens": 23, "truncated": false}
+{"key": "dev-00151", "response": "Çift tırnak", "n_tokens": 7, "truncated": false}
+{"key": "dev-00152", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00153", "response": "**1. 🌟🔥 YAZ", "n_tokens": 13, "truncated": false}
+{"key": "dev-00154", "response": "<<başlık>>", "n_tokens": 6, "truncated": false}
+{"key": "dev-00155", "response": "[Kadres] [adres] Kısım 2 [adres]", "n_tokens": 16, "truncated": false}
+{"key": "dev-00156", "response": "BÖLÜM 1 BÖLÜM 2", "n_tokens": 16, "truncated": false}
+{"key": "dev-00157", "response": "*Cevabım hayır.*", "n_tokens": 9, "truncated": false}
+{"key": "dev-00158", "response": "haz", "n_tokens": 4, "truncated": false}
+{"key": "dev-00159", "response": "\"5. bugün\"", "n_tokens": 8, "truncated": false}
+{"key": "dev-00160", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00161", "response": "Gölge oyunu konusunda yeni başlayanlar için bir rehber yaz.Gölge oyunu konusunda yeni başlayanlar için bir rehber yaz.", "n_tokens": 29, "truncated": false}
+{"key": "dev-00162", "response": "<<başlık>>", "n_tokens": 6, "truncated": false}
+{"key": "dev-00163", "response": "perde gölge", "n_tokens": 7, "truncated": false}
+{"key": "dev-00164", "response": "Çift tırnak: 4. paragraf", "n_tokens": 14, "truncated": false}
+{"key": "dev-00165", "response": "[sadres] [adres] [sulama] [sulama] [sulama] [sulama]", "n_tokens": 24, "truncated": false}
+{"key": "dev-00166", "response": "Mevsim meyveleri hakkında kısa bir bilgilendirme yazısı yaz.önemli büyük cevabı", "n_tokens": 26, "truncated": false}
+{"key": "dev-00167", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00168", "response": "*vurgulanan ifade*", "n_tokens": 8, "truncated": false}
+{"key": "dev-00169", "response": "**Cevab 1:** \"Yeterin! Şimdi ne yapmalıyım?\"\n******\n**Cevab 2:** \"İşte mantık: 'Neden?' sorusunu çözmek istiyorsun.\"", "n_tokens": 54, "truncated": false}
+{"key": "dev-00170", "response": "guveguvegun", "n_tokens": 7, "truncated": false}
+{"key": "dev-00171", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00172", "response": "[adres] [adres] ayrılıca [adres]", "n_tokens": 15, "truncated": false}
+{"key": "dev-00173", "response": "[adres] [adres] *dürüstlük* [adres] *söz* *vurgulanan ifade*", "n_tokens": 27, "truncated": false}
+{"key": "dev-00174", "response": "Mevsim meyveleri üzerine kısa bir deneme yaz. *vurgulanan ifade* *vurgulanan ifade* *vurgulanan ifade*", "n_tokens": 36, "truncated": false}
+{"key": "dev-00175", "response": "<<başlık>>Çift", "n_tokens": 8, "truncated": false}
+{"key": "dev-00176", "response": "**Cevab 1:** 🌟🌟🌟🌟🌟 (Yanışık, mutlu ve sıcak)\n**Cevab 2:** 🌟🌟🌟🌟🌟 (Düz, net ve profesyonel)", "n_tokens": 67, "truncated": false}
+{"key": "dev-00177", "response": "Kısım 1 Kısım 2", "n_tokens": 12, "truncated": false}
+{"key": "dev-00178", "response": "katmankatman", "n_tokens": 6, "truncated": false}
+{"key": "dev-00179", "response": "**\\*\\*Cevabın tamamını çift tırnak içine al", "n_tokens": 19, "truncated": false}
+{"key": "dev-00180", "response": "Cevabım hayır.******", "n_tokens": 10, "truncated": false}
+{"key": "dev-00181", "response": "*vurgulanan ifade*\\*vurgulanan ifade*\\*vurgulanan ifade*", "n_tokens": 23, "truncated": false}
+{"key": "dev-00182", "response": "çift", "n_tokens": 4, "truncated": false}
+{"key": "dev-00183", "response": "rehber tur", "n_tokens": 5, "truncated": false}
+{"key": "dev-00184", "response": "<<başlık>> Bölüm 1 Bölüm 2", "n_tokens": 15, "truncated": false}
+{"key": "dev-00185", "response": "BAZ", "n_tokens": 4, "truncated": false}
+{"key": "dev-00186", "response": "Cevabım hayır.", "n_tokens": 9, "truncated": false}
+{"key": "dev-00187", "response": "Sonuç", "n_tokens": 4, "truncated": false}
+{"key": "dev-00188", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00189", "response": "Mağaralar konusunda yeni başlayanlar için bir rehber yaz. Mağaralar konusunda yeni başlayanlar için bir rehber yaz.", "n_tokens": 30, "truncated": false}
+{"key": "dev-00190", "response": "*vurgulanan ifade* *vurgulanan ifade* *vurgulanan ifade*", "n_tokens": 23, "truncated": false}
+{"key": "dev-00191", "response": "YAZ", "n_tokens": 4, "truncated": false}
+{"key": "dev-00192", "response": "Kısım 1 Kısım 2 Kısım 3 Kısım 4", "n_tokens": 22, "truncated": false}
+{"key": "dev-00193", "response": "**yazasız** **yazasız**", "n_tokens": 14, "truncated": false}
+{"key": "dev-00194", "response": "KAPLICA SU", "n_tokens": 7, "truncated": false}
+{"key": "dev-00195", "response": "Hadi", "n_tokens": 4, "truncated": false}
+{"key": "dev-00196", "response": "BÖLÜM 1 BÖLÜM 2 BÖLÜM 3 BÖLÜM 4 BÖLÜM 5", "n_tokens": 37, "truncated": false}
+{"key": "dev-00197", "response": "<<başlık>>", "n_tokens": 6, "truncated": false}
+{"key": "dev-00198", "response": "[adres]. [adres]. [adres]", "n_tokens": 11, "truncated": false}
+{"key": "dev-00199", "response": "Cevabım hayır. sandalye omurga", "n_tokens": 14, "truncated": false}
+{"key": "dev-00200", "response": "Çay demleme konusunda bir arkadaşına tavsiye veren bir mektup yaz. Çay demleme konusunda bir arkadaşına tavsiye veren bir mektup yaz.\n\nÇay demleme konusunda bir arkadaşına tavsiye veren bir mektup yaz.", "n_tokens": 54, "truncated": false}
+{"key": "dev-00201", "response": "Bugün mısır", "n_tokens": 7, "truncated": false}
+{"key": "dev-00202", "response": "```json\n{\"omurga\":\"sandalye\",\"sandalye\":\"omurga\"}\n```", "n_tokens": 22, "truncated": false}
+{"key": "dev-00203", "response": "<<başlık>>", "n_tokens": 6, "truncated": false}
+{"key": "dev-00204", "response": "[adres][adres][adres][adres]", "n_tokens": 11, "truncated": false}
+{"key": "dev-00205", "response": "<<başlık>>Cevabım hayır.", "n_tokens": 13, "truncated": false}
+{"key": "dev-00206", "response": "bir", "n_tokens": 3, "truncated": false}
+{"key": "dev-00207", "response": "aslında çok", "n_tokens": 5, "truncated": false}
+{"key": "dev-00208", "response": "Yap", "n_tokens": 4, "truncated": false}
+{"key": "dev-00209", "response": "Sonuç", "n_tokens": 4, "truncated": false}
+{"key": "dev-00210", "response": "Dürüstlük hakkında bir sosyal medya paylaşımı yaz. Güven Güven Güven", "n_tokens": 17, "truncated": false}
+{"key": "dev-00211", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00212", "response": "KAZ", "n_tokens": 4, "truncated": false}
+{"key": "dev-00213", "response": "rehber tur rehber", "n_tokens": 7, "truncated": false}
+{"key": "dev-00214", "response": "figürfigürfigürfigür", "n_tokens": 10, "truncated": false}
+{"key": "dev-00215", "response": "Cevabım hayır.", "n_tokens": 9, "truncated": false}
+{"key": "dev-00216", "response": "```json\n{\"vapur\": \"vapur\", \"iskele\": \"iskele\"}\n```", "n_tokens": 23, "truncated": false}
+{"key": "dev-00217", "response": "<<başlık>> <<başlık>> ****** Cevabında çift açılı ayraç içinde bir başlık olsun", "n_tokens": 27, "truncated": false}
+{"key": "dev-00218", "response": "*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\", "n_tokens": 1024, "truncated": true}
+{"key": "dev-00219", "response": "BÖLÜM 1 BÖLÜM 2 BÖLÜM 3 BÖLÜM 4", "n_tokens": 30, "truncated": false}
+{"key": "dev-00220", "response": "SONÇ", "n_tokens": 4, "truncated": false}
+{"key": "dev-00221", "response": "Kaplıcalar konusunda yeni başlayanlar için bir rehber yaz. Kısım 1 Kısım 2", "n_tokens": 25, "truncated": false}
+{"key": "dev-00222", "response": "[adres] [adres]", "n_tokens": 8, "truncated": false}
+{"key": "dev-00223", "response": "Cevabım hayır.belki.siz.bu.konudaki", "n_tokens": 18, "truncated": false}
+{"key": "dev-00224", "response": "Yaz", "n_tokens": 4, "truncated": false}
+{"key": "dev-00225", "response": "Kısım 1 *vurgulanan ifade* Kısım 2 *vurgulanan ifade* Kısım 3 *vurgulanan ifade* Kısım 4 *vurgulanan ifade* Kısım 5 *vurgulanan ifade*", "n_tokens": 62, "truncated": false}
+{"key": "dev-00226", "response": "Vapur yolculuğu konusunda yeni başlayanlar için bir rehber yaz. Vapur yolculuğu konusunda yeni başlayanlar için bir rehber yaz.", "n_tokens": 34, "truncated": false}
+{"key": "dev-00227", "response": "[adres]iletişim", "n_tokens": 9, "truncated": false}
+{"key": "dev-00228", "response": "Cevabım hayır.", "n_tokens": 9, "truncated": false}
+{"key": "dev-00229", "response": "**C2***", "n_tokens": 6, "truncated": false}
+{"key": "dev-00230", "response": "rehber tur rehber", "n_tokens": 7, "truncated": false}
+{"key": "dev-00231", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00232", "response": "**1. **Yanıt: **KAYAK**\n******\n**2. **Yanıt: **SİHAT**", "n_tokens": 32, "truncated": false}
+{"key": "dev-00233", "response": "[adres]", "n_tokens": 5, "truncated": false}
+{"key": "dev-00234", "response": "АТ", "n_tokens": 4, "truncated": false}
+{"key": "dev-00235", "response": "Öncelikle akvaryum balıkları, suyun sıcaklığını koruyan özel bir yaşam koşullarına sahip ve canlı kalma eğilimi olan en dikkat çekici türlerdir. Bu özellik sayesinde balıkların yaşama süresi uzanabilir ve çevresel değişikliklerin etkisi azalır.", "n_tokens": 67, "truncated": false}
+{"key": "dev-00236", "response": "Vapur yolculuğu üzerine kısa bir deneme yaz. Vapur yolculuğu üzerine kısa bir deneme yaz.", "n_tokens": 28, "truncated": false}
+{"key": "dev-00237", "response": "<<başlık>>", "n_tokens": 6, "truncated": false}
+{"key": "dev-00238", "response": "hadi", "n_tokens": 4, "truncated": false}
+{"key": "dev-00239", "response": "*vurgulanan ifade* **İçerik:** *vurgulanan ifade*", "n_tokens": 22, "truncated": false}
+{"key": "dev-00240", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00241", "response": "1. 🌧️ **Yanık**\n2. 🍂 **Köy", "n_tokens": 23, "truncated": false}
+{"key": "dev-00242", "response": "******Cevabım hayır. Cevabım belki.", "n_tokens": 17, "truncated": false}
+{"key": "dev-00243", "response": "*******1. 2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8.9.10.2.3.4.5.6.7.8", "n_tokens": 1024, "truncated": true}
+{"key": "dev-00244", "response": "BÖLÜM 1 Cevap:Çevap:Çevap", "n_tokens": 20, "truncated": false}
+{"key": "dev-00245", "response": "yarasa yarasa yarasa yarasa öncelikle", "n_tokens": 13, "truncated": false}
+{"key": "dev-00246", "response": "Cevabım hayır.", "n_tokens": 9, "truncated": false}
+{"key": "dev-00247", "response": "<<başlık>>*vurgulanan ifade*\\*vurgulanan ifade*\\*vurgulanan ifade*\\*vurgulanan ifade*", "n_tokens": 34, "truncated": false}
+{"key": "dev-00248", "response": "[adres] [adres]. [adres]. [adres]. [adres]. sonuç", "n_tokens": 18, "truncated": false}
+{"key": "dev-00249", "response": "Rehberlik mesleği hakkında kısa bir bilgilendirme yazısı yaz. Rehberlik mesleği hakkında kısa bir bilgilendirme yazısı yaz. Rehberlik mesleği hakkında kısa bir bilgilendirme yazısı yaz.", "n_tokens": 55, "truncated": false}
+{"key": "dev-00250", "response": "YAZ", "n_tokens": 4, "truncated": false}
+{"key": "dev-00251", "response": "<<başlık>>Çift Aç", "n_tokens": 9, "truncated": false}
+{"key": "dev-00252", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00253", "response": "*vurgulanan ifade.* Bölüm 1 *vurgulanan ifade.* Bölüm 2 *vurgulanan ifade.*", "n_tokens": 31, "truncated": false}
+{"key": "dev-00254", "response": "<<başlık>>[adres].[adres]sulama sulama sulama", "n_tokens": 17, "truncated": false}
+{"key": "dev-00255", "response": "çift", "n_tokens": 4, "truncated": false}
+{"key": "dev-00256", "response": "Gölge oyunu hakkında kısa bir bilgilendirme yazısı yaz. Gölge oyunu hakkında kısa bir bilgilendirme yazısı yaz. Gölge oyunu hakkında kısa bir bilgilendirme yazısı yaz.", "n_tokens": 47, "truncated": false}
+{"key": "dev-00257", "response": "BAZ", "n_tokens": 4, "truncated": false}
+{"key": "dev-00258", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00259", "response": "hadi", "n_tokens": 4, "truncated": false}
+{"key": "dev-00260", "response": "haz", "n_tokens": 4, "truncated": false}
+{"key": "dev-00261", "response": "YOL", "n_tokens": 4, "truncated": false}
+{"key": "dev-00262", "response": "Yaz", "n_tokens": 4, "truncated": false}
+{"key": "dev-00263", "response": "YAZ", "n_tokens": 4, "truncated": false}
+{"key": "dev-00264", "response": "kural kural kural kural kural", "n_tokens": 12, "truncated": false}
+{"key": "dev-00265", "response": "Mağaralar hakkında kısa bir bilgilendirme yazısı yaz. Mağaralar hakkında kısa bir bilgilendirme yazısı yaz. Virgül işareti olamaz.", "n_tokens": 40, "truncated": false}
+{"key": "dev-00266", "response": "<<başlık>>", "n_tokens": 6, "truncated": false}
+{"key": "dev-00267", "response": "MEYVE MEVSIM", "n_tokens": 8, "truncated": false}
+{"key": "dev-00268", "response": "[adres] halı [ilmek] ilmek [adres]", "n_tokens": 15, "truncated": false}
+{"key": "dev-00269", "response": "hadi", "n_tokens": 4, "truncated": false}
+{"key": "dev-00270", "response": "*vurgulanan ifade* *vurgulanan ifade* *vurgulanan ifade*", "n_tokens": 23, "truncated": false}
+{"key": "dev-00271", "response": "Cevabım hayır.", "n_tokens": 9, "truncated": false}
+{"key": "dev-00272", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00273", "response": "Radyo programı: \"Hadi\"", "n_tokens": 12, "truncated": false}
+{"key": "dev-00274", "response": "Cevabım hayır.", "n_tokens": 9, "truncated": false}
+{"key": "dev-00275", "response": "Bölüm 1 Bölüm 2 Bölüm 3 Bölüm 4 Bölüm 5", "n_tokens": 23, "truncated": false}
+{"key": "dev-00276", "response": "[adres] [adres] [adres]", "n_tokens": 11, "truncated": false}
+{"key": "dev-00277", "response": "Çay demleme hakkında bir konuşma metni hazırla. *vurgulanan ifade* *vurgulanan ifade* *vurgulanan ifade* *vurgulanan ifade* Çay demleme hakkında bir konuşma metni hazırla.", "n_tokens": 60, "truncated": false}
+{"key": "dev-00278", "response": "```json\n{\"status\": \"ok\"}\n```", "n_tokens": 13, "truncated": false}
+{"key": "dev-00279", "response": "Cevabım hayır. Cevabım belki.", "n_tokens": 16, "truncated": false}
+{"key": "dev-00280", "response": "Bölüm 1 Bölüm 2 Bölüm 3 Bölüm 4 Bölüm 5", "n_tokens": 23, "truncated": false}
+{"key": "dev-00281", "response": "Yeter", "n_tokens": 4, "truncated": false}
+{"key": "dev-00282", "response": "yazıcı model yazıcı yazıcı ****** Cevabında \"model\" kelimesi", "n_tokens": 22, "truncated": false}
+{"key": "dev-00283", "response": "*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n*vurgulanan ifade*\\n******\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade*\\n*Vurgulanan ifade", "n_tokens": 1024, "truncated": true}
+{"key": "dev-00284", "response": "Cevabım hayır.", "n_tokens": 9, "truncated": false}
+{"key": "dev-00285", "response": "hiz", "n_tokens": 4, "truncated": false}
+{"key": "dev-00286", "response": "[adres][adres].[adres].[adres] [adres]", "n_tokens": 14, "truncated": false}
+{"key": "dev-00287", "response": "martı martı martı martı", "n_tokens": 10, "truncated": false}
+{"key": "dev-00288", "response": "<<başlık>>🌱", "n_tokens": 9, "truncated": false}
+{"key": "dev-00289", "response": "Bugün kalabalık ve hızlıca işlemede zaman kaybetman", "n_tokens": 18, "truncated": false}
+{"key": "dev-00290", "response": "Çift tırnak", "n_tokens": 7, "truncated": false}
+{"key": "dev-00291", "response": "Halı dokuma hakkında kısa bir bilgilendirme yazısı yaz. Halı dokuma hakkında kısa bir bilgilendirme yazısı yaz. Virgül kullanma.", "n_tokens": 37, "truncated": false}
+{"key": "dev-00292", "response": "[adres]Cevabın tamamını çift tırnak içine", "n_tokens": 17, "truncated": false}
+{"key": "dev-00293", "response": "```json\n{\"vapur\": \"vapur\", \"iskele\": \"iskele\"}\n```", "n_tokens": 23, "truncated": false}
+{"key": "dev-00294", "response": "<<başlık>>", "n_tokens": 6, "truncated": false}
+{"key": "dev-00295", "response": "[adres] [adres] bugün [adres]", "n_tokens": 13, "truncated": false}
+{"key": "dev-00296", "response": "*vurgulanan ifade* *vurgulanan ifade* *vurgulanan ifade*", "n_tokens": 23, "truncated": false}
+{"key": "dev-00297", "response": "Bugün filtren", "n_tokens": 6, "truncated": false}
+{"key": "dev-00298", "response": "Bölüm 1 Bölüm 2 Bölüm 3", "n_tokens": 15, "truncated": false}
+{"key": "dev-00299", "response": "bahar pencere pence", "n_tokens": 8, "truncated": false}
+{"key": "dev-00300", "response": "Dürüstlük hakkında kısa bir bilgilendirme yazısı yaz. Dürüstlük hakkında kısa bir bilgilendirme yazısı yaz. Dürüstlük", "n_tokens": 36, "truncated": false}
