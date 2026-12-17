@@ -8,6 +8,10 @@ değildir; eğitilmiş modelde tabana göre artarsa cevaplara elle bakılır. Pu
     foreign_script  Latin dışı yazı (Çince, Kiril, Arap, ...) içeren cevap
     non_turkish     uzun ama neredeyse hiç Türkçeye özgü harf (ç ğ ı ö ş ü İ) içermeyen cevap
     truncated       uzunluk sınırında kesilen cevap (üretim kaydından)
+    no_answer       görevi yapmayan cevap: çok kısa ya da konu dışı (``answer.problems``; istekler gerekir)
+
+Ayrıca cevap uzunluğunun medyanı ve birbirinden farklı cevap sayısı yazılır. ``no_answer`` anahtarlarını
+``paired_real_gain`` eşiği kullanır (gates.py).
 
 Kullanım:
     python -m harfiyen.diagnostics --run results/<koşu>      -> <koşu>/<test>.diagnostics.json
@@ -19,10 +23,12 @@ import argparse
 import json
 import unicodedata
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from statistics import median
 
-from .ifeval_tr import load_response_records
+from .answer import MIN_OWN_WORDS, problems
+from .ifeval_tr import load_response_records, load_rows
 
 KINDS = ("loop", "foreign_script", "non_turkish", "truncated")
 LOOP_NGRAM = 4
@@ -74,7 +80,23 @@ def _truncated(record: dict) -> bool | None:
     return None
 
 
-def diagnose(records: Sequence[dict]) -> dict:
+def no_answer(records: Sequence[dict], rows: Sequence[Mapping] | None) -> dict | None:
+    """Görevi yapmayan cevaplar. İstekler yoksa ya da bir cevabın isteği bulunamıyorsa None."""
+    by_key = {str(r["key"]): r for r in rows or []}
+    if not records or any(str(r["key"]) not in by_key for r in records):
+        return None
+    found = {str(r["key"]): problems(by_key[str(r["key"])], r["response"]) for r in records}
+    keys = [k for k, hit in found.items() if hit]
+    return {
+        "n": len(keys),
+        "rate": len(keys) / len(records),
+        "keys": keys,
+        "reasons": dict(sorted(Counter(x for hit in found.values() for x in hit).items())),
+        "min_own_words": MIN_OWN_WORDS,
+    }
+
+
+def diagnose(records: Sequence[dict], rows: Sequence[Mapping] | None = None) -> dict:
     """Her belirti için sayı, oran ve anahtar listesi. Kesilme kaydı yoksa truncated None olur."""
     n = len(records)
     keys: dict[str, list[str]] = {
@@ -91,6 +113,9 @@ def diagnose(records: Sequence[dict]) -> dict:
         out["truncated"] = {"n": len(ks), "rate": len(ks) / n, "keys": ks, "source": "responses"}
     else:
         out["truncated"] = None
+    out["no_answer"] = no_answer(records, rows)
+    out["median_words"] = median(len(r["response"].split()) for r in records) if n else None
+    out["distinct_responses"] = len({r["response"].strip() for r in records})
     return out
 
 
@@ -108,6 +133,14 @@ def degradation_warnings(base: dict | None, trained: Sequence[dict | None], marg
         t = max(x[kind]["rate"] for x in trained)
         if t > b + margin:
             warnings.append(f"{names[kind]} oranı arttı: taban {b:.3f}, eğitilmiş (en yüksek) {t:.3f}: cevaplara elle bak")
+    if base.get("no_answer") and all(t.get("no_answer") for t in trained):
+        b, t = base["no_answer"]["rate"], max(x["no_answer"]["rate"] for x in trained)
+        if t > b + margin:
+            warnings.append(f"görevi yapmayan cevap oranı arttı: taban {b:.3f}, eğitilmiş (en yüksek) {t:.3f}: ödül kandırılmış olabilir")
+    if base.get("median_words") and all(t.get("median_words") is not None for t in trained):
+        b, t = base["median_words"], min(x["median_words"] for x in trained)
+        if t < b / 2:
+            warnings.append(f"cevaplar çok kısaldı: medyan kelime taban {b:g}, eğitilmiş (en düşük) {t:g}")
     return warnings
 
 
@@ -115,13 +148,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Cevaplardaki bozulma belirtilerini sayar")
     p.add_argument("--run", required=True, help="koşu klasörü (içinde <test>.responses.jsonl)")
     p.add_argument("--test", default="ifeval_tr")
+    p.add_argument("--data", default=None, help="istek dosyası (varsayılan: data/ifeval_tr.jsonl ya da datasets/<test>.jsonl)")
     p.add_argument("--final", action="store_true", help="son ölçüm: A0 dışındaki koşular için kilit ister")
     p.add_argument("--criteria", default=None)
     p.add_argument("--results-root", default=None)
     args = p.parse_args(argv)
 
     # Son ölçüm testinde eğitilmiş koşunun cevaplarına bakmak da bir erişimdir: kilit, --final ve günlük.
-    from .gates import DEFAULT_CRITERIA, DEFAULT_RESULTS, GateError, guard_scoring, load_criteria, log_event
+    from .gates import DEFAULT_CRITERIA, DEFAULT_RESULTS, ROOT, GateError, check_data, guard_scoring, load_criteria, log_event
 
     criteria = load_criteria(args.criteria or DEFAULT_CRITERIA)
     run = Path(args.run)
@@ -137,7 +171,17 @@ def main(argv: Sequence[str] | None = None) -> int:
                 {"kind": "tanılama", "test": args.test, "criteria_version": criteria["version"], "run": guarded.name,
                  "condition": guarded.condition, "final": True},
             )
-    result = diagnose(load_response_records(run / f"{args.test}.responses.jsonl"))
+    data = Path(args.data) if args.data else ROOT / ("data" if args.test == "ifeval_tr" else "datasets") / f"{args.test}.jsonl"
+    rows = None
+    if data.exists():
+        if criteria.get("data_sha256", {}).get(args.test):
+            try:
+                check_data(args.test, data, criteria)
+            except GateError as e:
+                print(f"DURDURULDU: {e}")
+                return 2
+        rows = load_rows(data)
+    result = diagnose(load_response_records(run / f"{args.test}.responses.jsonl"), rows)
     if result["truncated"] is None:
         meta_path = run / "meta.json"
         meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
@@ -146,9 +190,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             result["truncated"] = {"n": count, "rate": count / result["n"], "keys": None, "source": "meta"}
     out = run / f"{args.test}.diagnostics.json"
     out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    for kind in KINDS:
+    for kind in (*KINDS, "no_answer"):
         d = result[kind]
         print(f"{kind:<15} " + ("kayıt yok" if d is None else f"{d['n']:>3}/{result['n']}  ({d['rate']:.3f})"))
+    print(f"medyan kelime   {result['median_words']}; farklı cevap {result['distinct_responses']}/{result['n']}")
     return 0
 
 
