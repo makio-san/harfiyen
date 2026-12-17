@@ -8,12 +8,16 @@ Koşullar:
 - B2: uyulan kuralların oranı (0 ile 1 arası).
 - B3: B2, ama kontrol kodu ``naive`` (İngilizce mantıklı) kipte çalışır.
 A1, korumalı B1 ödülü 1 olan cevaplarla eğitilir (``accepted``).
+
+``too_short`` ve ``off_topic`` korumaları ilk pilottan sonra eklendi: model görevi bırakıp yalnızca kuralı
+sağlayan en kısa metni yazmayı öğrenmişti (docs/ilerleme.md, 2026-12-13).
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 
+from .answer import problems
 from .constraints import check
 from .diagnostics import foreign_scripts, is_loop, is_non_turkish
 from .trtext import get_ops
@@ -33,6 +37,7 @@ def guards(row: Mapping, response: str, *, truncated: bool = False) -> list[str]
         hit.append("non_turkish")
     if truncated:
         hit.append("truncated")
+    hit.extend(problems(row, response))
     text = response.strip()
     for rule_id, kw in zip(row["instruction_id_list"], row["kwargs"]):
         if rule_id == "combination:repeat_prompt":
