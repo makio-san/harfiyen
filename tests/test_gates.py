@@ -273,7 +273,7 @@ def test_status_lists_runs_and_lock(tmp_path):
 
 def test_default_criteria_file_matches_the_written_criteria():
     c = load_criteria()
-    assert c["locked"] is True and c["version"] == "v1" and len(c["locked_commit"]) == 40
+    assert c["locked"] is True and c["version"] == "v2" and len(c["locked_commit"]) == 40
     assert c["models"] == {"pilot": "Qwen/Qwen3.5-0.8B", "main": "Qwen/Qwen3.5-2B"}
     assert c["exclude_keys"]["ifeval_tr"] == ["1012", "1174", "1287", "1879", "2078", "2180", "2395", "3691", "5026", "5029", "5053", "5055", "5056", "5057", "5078", "5101", "5116"]
     assert c["data_sha256"]["ifeval_tr"].startswith("fb267a55")
@@ -283,6 +283,9 @@ def test_default_criteria_file_matches_the_written_criteria():
     assert all(g["kind"] in KINDS for g in gates.values())
     assert gates["ifeval_tr_gain"]["min_mean_diff"] == 0.05
     assert gates["heldout_gain"]["min_mean_diff"] == 0.05
+    for test in ("ifeval_tr", "heldout"):
+        assert gates[f"{test}_real_gain"] == {**gates[f"{test}_gain"], "kind": "paired_real_gain"}
+        assert {f"{test}_gain", f"{test}_real_gain"} <= set(c["primary_claim"]["gates"])
     assert gates["knowledge_loss"]["max_drop"] == 0.03
     assert gates["human_audit"]["min_ratio"] == 0.95
     assert gates["human_audit"]["min_den"] == 100
@@ -349,3 +352,32 @@ def test_environment_mismatch_warns_without_changing_the_decision(tmp_path):
     text = " ".join(mixed.warnings)
     assert "b2-x" in text and "dtype" in text and "batch_size" in text
     assert environment_warnings("dev", [load_run(base)], [load_run(d) for d in same], crit) == []
+
+
+def _write_no_answer(run, fake, n):
+    data = {"n": n, "no_answer": {"n": len(fake), "rate": len(fake) / n, "keys": fake}}
+    (run / "dev.diagnostics.json").write_text(json.dumps(data), encoding="utf-8")
+
+
+def test_real_gain_does_not_count_passes_without_an_answer(tmp_path):
+    n = 200
+    criteria = _criteria()
+    criteria["exclude_keys"] = {}
+    criteria["gates"] = {
+        "gain": criteria["gates"]["gain"],
+        "real": {**criteria["gates"]["gain"], "kind": "paired_real_gain"},
+    }
+    base = _run(tmp_path, "a0", "A0", [i < 60 for i in range(n)])
+    trained = [_run(tmp_path, f"b2-{s}", "B2", [i < 120 for i in range(n)], seed=s) for s in range(3)]
+
+    def statuses():
+        return {r.gate: r.status for r in compare("dev", [base], trained, criteria=criteria, results_root=tmp_path)}
+
+    assert statuses() == {"gain": PASS, "real": NO_DATA}
+    _write_no_answer(base, [], n)
+    for run in trained:
+        _write_no_answer(run, [], n)
+    assert statuses() == {"gain": PASS, "real": PASS}
+    for run in trained:  # kazanılan istekler yalnızca kuralı sağlayan metinlerden geliyor
+        _write_no_answer(run, [str(1000 + i) for i in range(60, 120)], n)
+    assert statuses() == {"gain": PASS, "real": NO_EVIDENCE}
