@@ -1,8 +1,8 @@
 {
-  "version": "v1",
+  "version": "v2",
   "locked": true,
-  "locked_at": "2026-12-10",
-  "locked_commit": "a33a08c5df4dc042e69d5399f3eb60854665a4fc",
+  "locked_at": "2026-12-17",
+  "locked_commit": "3fb7bf54c4459e85cda006105d36721e3d83332f",
   "note": "Kilitli. Eşikler, test verileri, puanlama ve karar kodu, hariç tutulan istekler ve heldout tür listesi değişmez (docs/basari-olcutleri.md, değişmez kural 1). locked_commit kilit commit'inin ebeveynidir.",
   "models": {
     "pilot": "Qwen/Qwen3.5-0.8B",
@@ -40,13 +40,16 @@
     "generator_seed": 0
   },
   "generation_env": {"device": "cuda", "dtype": "torch.float32", "batch_size": 8},
-  "primary_claim": {"condition": "B2", "gates": ["ifeval_tr_gain", "heldout_gain"]},
+  "primary_claim": {"condition": "B2", "gates": ["ifeval_tr_gain", "heldout_gain", "ifeval_tr_real_gain", "heldout_real_gain"]},
   "seeds_per_condition": {"A1": 3, "B2": 3, "B1": 1, "B3": 1, "C1": 1},
   "final_only_tests": ["ifeval_tr", "heldout"],
   "free_point_baselines": {
     "ifeval_tr": {"short": 0.111, "echo": 0.282, "n_prompts": 333},
     "heldout": {"short": 0.078, "echo": 0.232, "n_prompts": 600},
     "dev": {"short": 0.053, "echo": 0.177, "n_prompts": 300}
+  },
+  "shortest_passing_baselines": {
+    "ifeval_tr": {"strict": 0.997, "real": 0.0}, "heldout": {"strict": 0.998, "real": 0.0}, "dev": {"strict": 1.0, "real": 0.0}
   },
   "free_point_margin": 0.10,
   "degradation_margin": 0.02,
@@ -59,12 +62,24 @@
       "kind": "paired_gain", "test": "heldout", "min_mean_diff": 0.05,
       "base_condition": "A0", "trained_condition": "*"
     },
+    "ifeval_tr_real_gain": {
+      "kind": "paired_real_gain", "test": "ifeval_tr", "min_mean_diff": 0.05,
+      "base_condition": "A0", "trained_condition": "*"
+    },
+    "heldout_real_gain": {
+      "kind": "paired_real_gain", "test": "heldout", "min_mean_diff": 0.05,
+      "base_condition": "A0", "trained_condition": "*"
+    },
     "rl_over_rft": {
       "kind": "paired_gain", "test": "ifeval_tr", "min_mean_diff": 0.0,
       "base_condition": "A1", "trained_condition": "B2", "finding": true
     },
     "dev_gain": {
       "kind": "paired_gain", "test": "dev", "min_mean_diff": 0.0,
+      "base_condition": "A0", "trained_condition": "*", "finding": true
+    },
+    "dev_real_gain": {
+      "kind": "paired_real_gain", "test": "dev", "min_mean_diff": 0.0,
       "base_condition": "A0", "trained_condition": "*", "finding": true
     },
     "knowledge_loss": {

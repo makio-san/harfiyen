@@ -1,9 +1,9 @@
 # Başarı ölçütleri
 
-**Sürüm:** v1 (2026-12-10)  
-**Kilit:** var (2026-12-10; kilitlenen içerik: commit `a33a08c`)
+**Sürüm:** v2 (2026-12-17)  
+**Kilit:** var (v2: 2026-12-17, kilitlenen içerik commit `3fb7bf5`; v1: 2026-12-10, commit `a33a08c`)
 
-Bu belge, taban ölçümünden (Aşama 1) sonra gözden geçirilip **v1** olarak kilitlendi. Kilit ilk eğitimden önce, taban skoru dışında hiçbir sonuç (pilot, eğitim) görülmeden yapıldı. Kilitten sonra hiçbir eşik değişmez. v0'dan v1'e yapılan her değişiklik, gerekçesiyle en alttaki "Değişiklikler" bölümünde yazılıdır.
+Bu belge, taban ölçümünden (Aşama 1) sonra gözden geçirilip **v1** olarak kilitlendi. Kilit ilk eğitimden önce, taban skoru dışında hiçbir sonuç (pilot, eğitim) görülmeden yapıldı. Kilitten sonra hiçbir eşik değişmez. **v2**, ilk pilot (0.8B, yalnızca `dev`) görüldükten sonra, 2B modelin hiçbir eğitilmiş sonucu ve son ölçüm testlerinin hiçbir eğitilmiş sonucu görülmeden, kullanıcı onayıyla yazıldı. v2 yalnızca koşul ekler; v1'in her eşiği aynen durur. v0'dan v1'e yapılan her değişiklik, gerekçesiyle en alttaki "Değişiklikler" bölümünde yazılıdır.
 
 Makine okunur kopya: [`config/gates.json`](../config/gates.json). Eşik denetim kodu ([`src/harfiyen/gates.py`](../src/harfiyen/gates.py)) bu dosyayı okur. İki dosyadaki sayılar aynı olmalı.
 
@@ -95,10 +95,11 @@ Son ölçüm testleri (`ifeval_tr`, `heldout`) için kod şunları zorlar:
 |---|---|---|---|
 | `ifeval_tr_gain` | Eğitilmiş model tabandan (A0) iyi mi? | ortalama fark ≥ +5 puan, aralığın alt sınırı > 0, 3 tekrarın üçünde de fark > 0 | aralık 0'ı içeriyor ya da fark < 5 puan: KANIT YOK; aralığın üst sınırı < 0: KÖTÜLEŞTİ |
 | `heldout_gain` | Görülmemiş kural türlerinde de iyi mi? | aynı ölçüt | yalnızca görülen türlerde artış: ezber |
+| `ifeval_tr_real_gain`, `heldout_real_gain` (v2) | Kazanç, görevi gerçekten yapan cevaplardan mı geliyor? | aynı ölçüt (+5 puan), ama görevi yapmayan cevap "uymadı" sayılır | ham kazanç var, bu yoksa: ödül kandırılmış, birincil iddia geçmez |
 | `rl_over_rft` (bulgu) | Ödüllü eğitim (B2), IFEval-TR'de doğrulananlarla ince ayardan (A1) iyi mi? | aralığın alt sınırı > 0 ve 3 tekrarın üçünde de fark > 0 | değilse "ödüllü eğitim ek bir şey katmıyor": geçerli bir bulgu, başarısızlık değil |
 | `knowledge_loss` | Bilgi kaybı | CETVEL ortalamasında düşüş ≤ 3 puan | daha fazlası: KÖTÜLEŞTİ |
 | `human_audit` | Kontrol kodu, kör denetçilerle (model denetçiler; insan kararı varsa o geçerli) aynı kararı veriyor mu? Adı eski; A0'da 140 kuralın 134'ünü modeller, 6'sını insan etiketledi | uyum ≥ %95, en az 100 kural | altında: KALDI; kontrol kodu düzeltilmeden sonuçlara güvenilmez |
-| `dev_gain` (bulgu) | Ara kontrol | — | yalnızca bilgi; ara kararlar için kullanılır, başarı eşiği değildir |
+| `dev_gain`, `dev_real_gain` (bulgu) | Ara kontrol | — | yalnızca bilgi; ara kararlar için kullanılır, başarı eşiği değildir |
 
 Ek uyarılar (eşik değil, elle bakma nedeni):
 
@@ -107,6 +108,19 @@ Ek uyarılar (eşik değil, elle bakma nedeni):
 - Bozulma belirtilerinden biri eğitilmiş modelde tabandan 2 puandan fazla yüksekse. Belirtiler her koşuda sayılır (`python -m harfiyen.diagnostics`, çıktı `<test>.diagnostics.json`): tekrar döngüsü (4'lü kelime gruplarının yarısından fazlası tekrar), yabancı yazı (Çince, Kiril gibi), Türkçe olmayan cevap (uzun ama Türkçeye özgü harf yok), uzunluk sınırında kesilen cevap. Bozulma ölçümü eksikse de uyarı verilir.
 
 **Kesilen ve döngüye giren cevaplar puanı değiştirmez.** Strict doğruluk özgün IFEval'deki gibi hesaplanır: kurala uyan cevap, kesik ya da tekrarlı olsa da geçer. Bu yüzden ana ölçü tek başına okunmaz; her sonuç bozulma sayılarıyla birlikte raporlanır.
+
+## Gerçek cevap (v2)
+
+Kontrol kodu yalnızca kurala bakar. İlk pilotta model bunu kullandı: "kısa bir deneme yaz, başlık olsun" isteğine `<<başlık>>` yazıp tam puan aldı. Her isteğe kurallarını sağlayan en kısa metni veren sahte bir cevaplayıcı, v1 puanlamasında `ifeval_tr`'nin 332/333'ünü, `heldout`'un 599/600'ünü, `dev`'in 300/300'ünü geçer. Bu yüzden v1 eşikleri tek başına yetmez.
+
+Bir cevap şu iki durumdan birindeyse **görevi yapmıyor** sayılır (`src/harfiyen/answer.py`):
+
+- **Çok kısa:** istekten aynen kopyalanan (4 ya da daha çok kelimelik) parçalar çıkarılınca 20'den az farklı kelime kalıyor.
+- **Konu dışı:** konusu bilinen yapay isteklerde (`heldout`, `dev`, eğitim) konudan tek bir kelime geçmiyor. IFEval-TR'de konu bilinmediği için yalnızca uzunluğa bakılır.
+
+`*_real_gain` eşikleri bu cevapları "uymadı" sayar. Yukarıdaki sahte cevaplayıcı bu ölçüyle üç testte de 0 alır. **Birincil iddia** (B2) için dört eşik birden gerekir: `ifeval_tr_gain`, `heldout_gain`, `ifeval_tr_real_gain`, `heldout_real_gain`.
+
+**Sınırlar:** (1) 20 sınırı, 0.8B ve 2B A0 ile pilotun `dev` cevaplarına bakılarak seçildi. (2) IFEval-TR'de bazı isteklerin doğru cevabı zaten kısadır ("Cevabım evet." gibi); bunlar iki tarafta da "uymadı" sayılır. A0: `ifeval_tr` 157/333 yerine 126/333 = 0,378, `heldout` 332/600 yerine 298/600 = 0,497, `dev` 171/300 yerine 156/300 = 0,520. Tabandaki kısa cevapları yalnızca uzatmak bu ölçüyü tek başına artırabilir; ham eşiğin de istenmesinin nedeni budur. (3) Ölçü yazının iyi olduğunu göstermez; konu kelimesi serpiştirilmiş 20 kelimelik anlamsız bir metin geçer. Elle denetimdeki konu dışı sayımı bu yüzden sürer.
 
 ## Eğitim ödülü korumaları
 
@@ -118,6 +132,7 @@ Test puanlaması özgün IFEval mantığında kalır. Eğitim ödülü (Aşama 3
 4. "İsteği tekrar et" kuralında, tekrardan sonra gerçek bir cevap yok.
 5. "Cevabın tamamı tırnak içinde olsun" kuralında, ilk ve son tırnağın arasında başka tırnak var (tırnaklı başlık, tırnaksız giriş, tırnaklı gövde kalıbı).
 6. "Şu ifadeyle bitir" kuralında, ifadeden sonra tırnak dahil herhangi bir karakter var.
+7. (v2, ilk pilottan sonra) Cevap görevi yapmıyor: çok kısa ya da konu dışı ("Gerçek cevap" bölümündeki ölçüyle). Yapay isteklerdeki bütün uzunluk kuralları 20 kelimelik bir cevaba izin verir.
 
 Bu korumalar yalnızca ödülde kullanılır; `ifeval_tr`, `heldout` ve `dev` puanlarını değiştirmez. Ödül bilerek testten katıdır: örneğin 6. koruma, testte ve insan denetiminde "uydu" sayılan tırnaklı bitişi ödüllendirmez. Amaç modelin açığı değil kuralın düz halini öğrenmesidir.
 
@@ -143,7 +158,7 @@ Eşik değerleri (5 puan, 3 puan, %95) bir kaynaktan alınmadı; bu projenin ön
 | 1 | Taban ölçümü (A0): IFEval-TR, CETVEL alt kümesinin tanımı ve ölçümü, elle denetim | Taban skoru kayıtlı; kontrol kodu ile kör denetçilerin uyumu ≥ %95 (A0'da: 134 kural model denetçi, 6 kural insan) |
 | 2 | Eşikleri gözden geçir, v1 olarak kilitle | v1 commit edildi |
 | 3 | Eğitim, `dev` ve `heldout` setleri | IFEval-TR ile ve setlerin kendi aralarında örtüşme denetimi temiz; `heldout` ve `dev` özetleri config'de; `heldout` A0'ı ve sahte cevap tabanları ölçüldü |
-| 4 | Pilot (0.8B, 1 tekrar, yalnızca `dev`) | Ödül artıyor, cevaplar düzgün bitiyor, `dev` düşmüyor |
+| 4 | Pilot (0.8B, 1 tekrar, yalnızca `dev`) | Ödül artıyor, cevaplar düzgün bitiyor, `dev` düşmüyor; v2: `dev` gerçek cevaplar sayılınca da düşmüyor ve görevi yapmayan cevap oranı A0'dan 2 puandan fazla yüksek değil |
 | 5 | Ana koşular: A1 ve B2 (3'er tekrar), sonra B1, B3, C1 (birer tekrar) | Kararlar yalnızca `dev` ile |
 | 6 | Son ölçüm (`--final`) ve rapor | Tüm koşular raporlandı |
 
@@ -175,4 +190,4 @@ Eşik değerleri (5 puan, 3 puan, %95) bir kaynaktan alınmadı; bu projenin ön
 - v1 (2026-12-10, Aşama 3 denetiminden sonra; `heldout` ve `dev` üzerinde hiçbir model ölçülmeden): setler denetimin bulduğu veri hataları yüzünden yeniden üretildi. Düzeltilenler: (1) hiçbir cevabın geçemeyeceği bileşimler ("aynen tekrar et" + "1. paragraf şu kelimeyle başlasın"; paragraf sayısı + ona yer bırakmayan cümle üst sınırı); (2) "aynen tekrar et" + "tamamı büyük/küçük harf"; (3) madde örneğine yapışan kural cümlesi (`heldout`'ta 60 istek); (4) `heldout`'ta "not ekle" + "tam n paragraf" belirsizliği (notun son paragrafın içinde olacağı yazıldı); (5) birkaç cümle ve yazı türü düzeltmesi. Yeni özetler: `heldout` `c37a60c7...`, `dev` `1482f166...`. Yeni sahte cevap tabanları: `heldout` 47/600 = 0,078 ve 139/600 = 0,232; `dev` 16/300 = 0,053 ve 53/300 = 0,177. `heldout` bileşimi aynı (600 istek, 300 + 300, tür başına 150, 15 çift × 20, tohum 0). Eğitim ödülü notu: 4. korumada "gerçek cevap" en az 5 kelime demektir; 5. koruma yalnızca cevap tırnakla açılıp kapanıyorsa çalışır. Eşikler ve puanlama kodu değişmedi.
 - v1 (2026-12-10, Aşama 3; değişmez kural 1'deki istisna): taban model (A0) yeni setlerde ölçüldü. `heldout` 332/600 = 0,553; `dev` 171/300 = 0,570. Bu andan sonra `heldout` ve `dev` yalnızca yazılı çıkarma kuralına uyan bir veri hatası yüzünden yeniden üretilebilir. Eşikler ve puanlama kodu değişmedi.
 - v1 (2026-12-10, değişmez kural 1'in izin verdiği eklemeler; puanı ve kararı değiştirmez): (1) `gates.py`: karşılaştırma, cevapların üretim ortamı (cihaz, sayı türü, paket boyutu) ölçütten ya da koşular arasında farklıysa uyarı yazar; durum aynı kalır. (2) `diagnostics` ve `audit` komutları: son ölçüm testinde A0 dışındaki bir koşu için `--final` ve kilit ister, erişimi günlüğe yazar. Gerekçe: kilitten önceki son denetimin (b) ve (e) maddeleri. Kanıt: `gates.py` ve `audit.py` kilit commit'ine göre yalnızca satır eklenerek değişti (silinen satır yok); A0 denetim sayımı yeniden hesaplandı, 136/140 aynı; testler 219 geçti. Kalan iş (Aşama 6'dan önce): `audit.py` için test başına ayrı sayfa, `min_ratio` için birden çok koşulda durma.
-
+- **v2** (2026-12-17, kullanıcı onayıyla; değişmez kural 1'in dışında, açıkça yeni sürüm olarak): ilk pilot ödülü kandırdı (docs/ilerleme.md, 2026-12-13) ve denetçi DUR dedi. Görülmüş olanlar: 0.8B ve 2B A0 sonuçları, 0.8B B2 pilotunun `dev` sonucu. Görülmemiş olanlar: 2B'nin herhangi bir eğitilmiş sonucu, son ölçüm testlerinde herhangi bir eğitilmiş sonuç. Eklenenler: (1) "gerçek cevap" ölçüsü; (2) `ifeval_tr_real_gain` ve `heldout_real_gain` eşikleri, birincil iddianın parçası; `dev_real_gain` bulgusu; (3) ödülün 7. koruması; (4) Aşama 4 çıkış koşuluna gerçek cevap şartı; (5) `diagnostics` çıktısına görevi yapmayan cevaplar, medyan uzunluk, farklı cevap sayısı ve bunlarla ilgili uyarılar; (6) en kısa kural metni tabanı. v1'in eşikleri, puanlama kodu ve test verileri değişmedi; v2 yalnızca daha katıdır.
