@@ -46,7 +46,7 @@ TOO_FEW = "YETERSİZ TEKRAR"
 TOO_FEW_SAMPLES = "YETERSİZ ÖRNEK"
 NO_DATA = "VERİ YOK"
 
-KINDS = ("paired_gain", "max_drop", "min_ratio")
+KINDS = ("paired_gain", "paired_real_gain", "max_drop", "min_ratio")
 
 
 class GateError(Exception):
@@ -258,6 +258,31 @@ def paired_gain(name: str, cfg: dict, base: list[dict], trained: list[dict], cri
     return result
 
 
+def real_report(report: dict, diagnostics: dict | None) -> dict | None:
+    """Raporun, görevi yapmayan cevapları "uymadı" sayan kopyası. Bu sayım yapılmamışsa None."""
+    found = (diagnostics or {}).get("no_answer")
+    if found is None or diagnostics["n"] != len(report["prompt_keys"]):
+        return None
+    fake = set(found["keys"])
+    flags = [bool(f) and k not in fake for k, f in zip(report["prompt_keys"], report["prompt_strict_flags"])]
+    return {**report, "prompt_strict_flags": flags}
+
+
+def paired_real_gain(name: str, cfg: dict, base_runs: list[Run], trained_runs: list[Run], criteria: dict) -> GateResult:
+    """``paired_gain`` ile aynı karar, ama yalnızca gerçek cevaplar geçmiş sayılır (ölçüt v2)."""
+
+    def reports(runs: list[Run]) -> list[dict | None]:
+        pairs = [(r.report(cfg["test"]), r.extra(f"{cfg['test']}.diagnostics.json")) for r in runs]
+        return [real_report(rep, diag) if rep is not None else None for rep, diag in pairs]
+
+    base, trained = reports(base_runs), reports(trained_runs)
+    if any(r is None for r in base + trained):
+        detail = f"{cfg['test']} raporu ya da gerçek cevap sayımı eksik (python -m harfiyen.diagnostics --run ... --test {cfg['test']})"
+        return GateResult(name, NO_DATA, detail, finding=bool(cfg.get("finding")))
+    # Sahte cevap tabanı uyarısı ham puana aittir; ham kazanç eşiği onu zaten verir.
+    return paired_gain(name, cfg, base, trained, {**criteria, "free_point_baselines": {}})
+
+
 def max_drop(name: str, cfg: dict, base_runs: list[Run], trained_runs: list[Run]) -> GateResult:
     def values(runs: list[Run]) -> list[float]:
         return [d[cfg["field"]] for d in (r.extra(cfg["file"]) for r in runs) if d is not None]
@@ -346,6 +371,9 @@ def compare(
         if kind == "paired_gain":
             if cfg["test"] == test:
                 results.append(paired_gain(name, cfg, base_reports, trained_reports, criteria))
+        elif kind == "paired_real_gain":
+            if cfg["test"] == test:
+                results.append(paired_real_gain(name, cfg, base_runs, trained_runs, criteria))
         elif kind == "max_drop":
             results.append(max_drop(name, cfg, base_runs, trained_runs))
         else:
