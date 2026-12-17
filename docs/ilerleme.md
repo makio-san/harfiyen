@@ -648,3 +648,12 @@ Aşama 1 için açık kalanlar: taban modelin cevaplarını üretecek kod, CETVE
   5. Düzeltilmiş ödülle pilotu (0.8B, B2, tohum 0, 150 adım) yeniden koşun. Çıkış denetiminde yazılı üç koşulun yanında uzunluk ve konu tanıları da karşılaştırılsın. İsteğe bağlı: referans modele KL terimi.
 - **Komutlar:** `PYTHONPATH=src .venv/bin/python -m harfiyen.gates status`; `.venv/bin/python -m pytest -q -p no:cacheprovider`; `PYTHONPATH=src .venv/bin/python -m harfiyen.ifeval_tr --data datasets/dev.jsonl --test dev --mode {tr,naive} --responses results/<koşu>/dev.responses.jsonl --out <geçici>`; `PYTHONPATH=src .venv/bin/python -m harfiyen.gates compare --test dev --base results/a0-qwen3.5-0.8b --trained results/pilot-b2-qwen3.5-0.8b-s0`; `PYTHONPATH=src .venv/bin/python -m harfiyen.grpo results/pilot-b2-qwen3.5-0.8b-s0`; uzunluk, sıklık ve bölme hesapları satır içi Python ile yapıldı.
 
+## 2026-12-17: Ödül düzeltmesi ve ölçüt v2 (ana oturum, kullanıcı onayıyla)
+
+- Ödüle 7. koruma eklendi: cevap çok kısaysa (istekten kopyalananlar dışında 20'den az farklı kelime) ya da konu dışıysa ödül 0.
+- Sahte taban: her isteğe kurallarını sağlayan en kısa metin, v1 puanlamasında `ifeval_tr` 332/333, `heldout` 599/600, `dev` 300/300 geçiyor. Yeni ölçüyle üçünde de 0.
+- Gerçek cevaplar sayılınca: 2B A0 `ifeval_tr` 126/333 = 0,378, `heldout` 298/600 = 0,497, `dev` 156/300 = 0,520; 0.8B A0 `dev` 79/300 = 0,263; ilk pilot `dev` 0/300 (ham 169/300).
+- Görevi yapmayan cevap oranı (`dev`): 0.8B A0 59/300, pilot 299/300.
+- Ölçüt v2 kilitlendi: birincil iddia artık ham kazançla birlikte gerçek cevap kazancını da istiyor. v1 eşikleri aynen duruyor.
+- Yapılmadı: döngü (en az 20 kelime) ve Türkçe dışı (en az 200 harf) korumalarının alt sınırları düşürülmedi; 20 farklı kelime şartı kısa cevabı zaten eliyor, ama 20 kelime ile 200 harf arasındaki Türkçe dışı cevap hâlâ yakalanmaz.
+- Sıradaki: düzeltilmiş ödülle ikinci pilot (aynı ayarlar, koşu adı `pilot2-b2-qwen3.5-0.8b-s0`).
