@@ -46,7 +46,7 @@ PYTHONPATH=src .venv/bin/python -m harfiyen.ifeval_tr --responses cevaplar.jsonl
 
 ## Başarı denetimi
 
-Ölçütler [docs/basari-olcutleri.md](docs/basari-olcutleri.md) dosyasında. Taban ölçümünden sonra, ilk eğitimden önce v1 olarak kilitlenecekler. Her aşamanın sonunda `basari-denetcisi` agent'ı sonuçları eşiklerle karşılaştırır ve [docs/ilerleme.md](docs/ilerleme.md) dosyasına yazar. Claude Code'da "basari-denetcisi ile durumu denetle" demek yeterli.
+Ölçütler [docs/basari-olcutleri.md](docs/basari-olcutleri.md) dosyasında. İlk eğitimden önce v1 olarak kilitlendiler; ilk pilot ödülü kandırınca, 2B modelin eğitilmiş hiçbir sonucu görülmeden, yalnızca koşul ekleyen v2 yazıldı. Her aşamanın sonunda `basari-denetcisi` agent'ı sonuçları eşiklerle karşılaştırır ve [docs/ilerleme.md](docs/ilerleme.md) dosyasına yazar. Claude Code'da "basari-denetcisi ile durumu denetle" demek yeterli.
 
 ```bash
 PYTHONPATH=src .venv/bin/python -m harfiyen.gates status
