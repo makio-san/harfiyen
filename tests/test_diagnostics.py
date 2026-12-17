@@ -115,3 +115,23 @@ def test_cli_guards_trained_runs_on_final_tests(tmp_path, capsys):
     assert main(["--run", str(b2), "--criteria", locked, "--final", *base]) == 0
     entries = [_json.loads(l) for l in (root / "test_erisim_gunlugu.jsonl").read_text(encoding="utf-8").splitlines()]
     assert [(e["kind"], e["run"], e["condition"]) for e in entries] == [("tanılama", "run-B2", "B2")]
+
+
+def test_no_answer_needs_the_prompts_and_reports_the_reasons():
+    body = " ".join(f"çiçek{i}" for i in range(25))
+    records = [{"key": "1", "response": "hadi"}, {"key": "2", "response": body}]
+    rows = [{"key": k, "prompt": "Bana bir yazı yaz."} for k in ("1", "2")]
+    assert diagnose(records)["no_answer"] is None
+    assert diagnose(records, rows[:1])["no_answer"] is None
+    d = diagnose(records, rows)
+    assert d["no_answer"]["keys"] == ["1"] and d["no_answer"]["reasons"] == {"too_short": 1}
+    assert d["median_words"] == 13 and d["distinct_responses"] == 2
+
+
+def test_collapse_to_short_answers_warns():
+    body = " ".join(f"çiçek{i}" for i in range(25))
+    rows = [{"key": "1", "prompt": "Bana bir yazı yaz."}]
+    good, bad = (diagnose([{"key": "1", "response": t, "truncated": False}], rows) for t in (body, "hadi"))
+    assert degradation_warnings(good, [good], 0.02) == []
+    text = " ".join(degradation_warnings(good, [bad], 0.02))
+    assert "görevi yapmayan" in text and "çok kısaldı" in text
