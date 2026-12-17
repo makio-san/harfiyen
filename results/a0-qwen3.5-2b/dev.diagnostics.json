@@ -53,5 +53,37 @@
       "dev-00234"
     ],
     "source": "responses"
-  }
+  },
+  "no_answer": {
+    "n": 19,
+    "rate": 0.06333333333333334,
+    "keys": [
+      "dev-00004",
+      "dev-00017",
+      "dev-00026",
+      "dev-00037",
+      "dev-00046",
+      "dev-00050",
+      "dev-00078",
+      "dev-00117",
+      "dev-00128",
+      "dev-00134",
+      "dev-00153",
+      "dev-00185",
+      "dev-00207",
+      "dev-00234",
+      "dev-00240",
+      "dev-00251",
+      "dev-00255",
+      "dev-00291",
+      "dev-00292"
+    ],
+    "reasons": {
+      "off_topic": 8,
+      "too_short": 16
+    },
+    "min_own_words": 20
+  },
+  "median_words": 143.0,
+  "distinct_responses": 300
 }
