@@ -27,7 +27,7 @@ from pathlib import Path
 from .constraints import REGISTRY, check
 from .gates import DEFAULT_CRITERIA, load_criteria
 from .topics import FORMS, SUBJECTS, split_of
-from .trtext import get_ops
+from .trtext import get_ops, tr_lower, tr_upper
 
 Rule = tuple[dict, str]  # (kontrol kodunun argümanları, isteğe eklenen Türkçe cümle)
 
@@ -499,6 +499,21 @@ def witness(rule_id: str, kw: dict) -> str:
     if rule_id == "startend:quotation":
         return '"bu bir cevap."'
     return "bu bir cevap."  # no_comma, lowercase, forbidden_words
+
+
+def shortest_passing(row: dict) -> str | None:
+    """İsteğin bütün kurallarını sağlayan kısa bir metin; görevi yapmaz. Bulunamazsa None.
+
+    Sahte cevap tabanı: ilk pilotta modelin öğrendiği kestirmenin (her isteğe ayrı kısa metin) tavanını
+    tahmin eder. Alt sınırdır; denenmeyen bir metin de kuralları sağlayabilir.
+    """
+    rules = list(zip(row["instruction_id_list"], row["kwargs"]))
+    parts = [witness(rid, kw) for rid, kw in rules]
+    texts = {sep.join(order) for order in itertools.permutations(parts) for sep in (" ", "\n\n")} | set(parts)
+    edits = (lambda t: t, tr_lower, tr_upper, lambda t: t.replace(",", ""), lambda t: f'"{t}"')
+    texts |= {g(f(t)) for t in texts for f in edits for g in edits}
+    passing = [t for t in texts if all(check(rid, t, kw) for rid, kw in rules)]
+    return min(passing, key=lambda t: (len(t.split()), t)) if passing else None
 
 
 def main(argv: Sequence[str] | None = None) -> int:
